@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kisan Dost - Crop Doctor</title>
+    <meta name="theme-color" content="#1B4332">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="crop_doctor.css">
+    <link rel="stylesheet" href="mobile.css">
+    <style>
+        .doctor-search-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .doctor-search-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            background: white;
+            outline: none;
+        }
+        .doctor-search-bar input:focus {
+            border-color: #1B4332;
+        }
+        .btn-secondary-doc {
+            background: white;
+            color: #1B4332;
+            border: 1.5px solid #1B4332;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .btn-secondary-doc:hover { background: #F4F9F4; }
+        .doc-actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .doc-lang-tabs {
+            display: inline-flex;
+            background: #E8F0E8;
+            padding: 4px;
+            border-radius: 20px;
+            gap: 4px;
+        }
+        .doc-lang-tabs button {
+            border: none;
+            background: transparent;
+            padding: 5px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1B4332;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .doc-lang-tabs button.active {
+            background: #1B4332;
+            color: white;
+        }
+        .result-card.full-span {
+            grid-column: 1 / -1;
+        }
+        .plant-hero {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .plant-hero img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 2px solid #E5EAE7;
+            background: #F4F9F4;
+        }
+        .plant-hero-meta {
+            flex: 1;
+            min-width: 220px;
+        }
+        .plant-hero-meta h2 {
+            color: #1B4332;
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .sci-name {
+            font-style: italic;
+            color: #2D6A4F;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .meta-pill {
+            font-size: 11px;
+            font-weight: 600;
+            background: #E8F0E8;
+            color: #1B4332;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .detail-sections {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .detail-box {
+            background: #F8FAF8;
+            border: 1px solid #E5EAE7;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .detail-box h4 {
+            color: #1B4332;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+        .detail-box p, .detail-box li {
+            font-size: 12.5px;
+            color: #374151;
+            line-height: 1.65;
+        }
+        .detail-box ul {
+            padding-left: 18px;
+            margin-top: 6px;
+        }
+        .wiki-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .wiki-links a {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1B4332;
+            background: #E8F0E8;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+        .wiki-links a:hover { background: #D1E7D1; }
+        .doc-rtl {
+            direction: rtl;
+            text-align: right;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, 'Poppins', sans-serif;
+        }
+        .doc-rtl .detail-box ul {
+            padding-left: 0;
+            padding-right: 18px;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .history-item:hover { background: #F4F9F4; border-color: #A3D48D; }
+        .history-item img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #E8F0E8;
+        }
+        .history-item .h-meta h4 { font-size: 13px; color: #1B4332; }
+        .history-item .h-meta p { font-size: 11px; color: #6B7280; }
+        .upload-box { width: 280px; max-width: 100%; }
+        .loading-box {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: #E8F0E8;
+            color: #1B4332;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .loading-box.show { display: flex; }
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid #A3D48D;
+            border-top-color: #1B4332;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 900px) {
+            .detail-sections { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="35" height="35">
+                <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#A3DE5C"/>
+                <rect x="47" y="35" width="6" height="40" fill="#1B4332"/>
+                <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#1B4332"/>
+                <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#2D6A4F"/>
+                <path d="M20 65 C35 70 65 70 80 65" stroke="#1B4332" stroke-width="6" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <h2>KISAN DOST</h2>
+                <p>Fasal Ka Saathi</p>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="03_dashboard.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Dashboard
+            </a>
+            <a href="04_crops.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M17 6h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v13c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm0 11h2v2H9v-2zm0-4h2v2H9v-2zm4 4h2v2h-2v-2zm0-4h2v2h-2v-2z"/></svg>
+                My Crops
+            </a>
+            <a href="05_crop_doctor.html" class="nav-item active">
+                <svg viewBox="0 0 24 24"><path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm-1 14h2v-2h-2v2zm0-10v6h2V6h-2z"/></svg>
+                Crop Doctor
+            </a>
+            <a href="06_weather.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>
+                Weather Alerts
+            </a>
+            <a href="07_mandi.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                Mandi & Sell
+            </a>
+            <a href="08_transport.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                Transport
+            </a>
+            <a href="09_report.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                Report
+            </a>
+            <a href="10_profile.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                Profile & Voice
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="help-box">
+                <p>Need farming help? 🌾</p>
+                <button onclick="window.location.href='10_profile.html'">Talk to Kisan Dost</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="greeting">
+                <h1>Crop & Plant Doctor 🔬</h1>
+                <p id="docSubtitle">Upload ANY crop, vegetable, leaf, or flower photo — or search by name for live internet details in English & اردو.</p>
+            </div>
+
+            <div class="top-actions">
+                <div class="doc-lang-tabs" aria-label="Language switch">
+                    <button type="button" id="docLangEn" class="active">English</button>
+                    <button type="button" id="docLangUr">اردو</button>
+                </div>
+                <div class="profile-icon" onclick="window.location.href='10_profile.html'">KD</div>
+            </div>
+        </div>
+
+        <!-- UPLOAD & LIVE SEARCH BANNER -->
+        <div class="upload-banner">
+            <div class="upload-text" style="flex:1; padding-right:20px;">
+                <span style="font-size: 10px; font-weight: 700; color: #2D6A4F; letter-spacing: 1px;">AI + LIVE INTERNET PLANT IDENTIFICATION</span>
+                <h2 id="docHeroTitle">Identify any crop, leaf, vegetable, or flower.</h2>
+                <p id="docHeroDesc">Get the real name, scientific name, where it grows in the world, medicinal uses, and farming care steps — in English & Urdu.</p>
+                <div class="doc-actions-row">
+                    <button type="button" class="btn-upload" id="btnUploadPhoto">📷 Upload Photo</button>
+                    <button type="button" class="btn-secondary-doc" id="btnCameraPhoto">📸 Take Photo</button>
+                </div>
+                <div class="doctor-search-bar">
+                    <input type="text" id="plantSearchInput" placeholder="Or search any plant/crop/flower (e.g. Onion, Rose, Neem, Aloe Vera)...">
+                    <button type="button" class="btn-upload" id="btnPlantSearch">Search Internet</button>
+                </div>
+            </div>
+
+            <div class="upload-box" id="dropBox">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <h4>Drop any plant photo here</h4>
+                <span>Crops, leaves, flowers, vegetables (Max 5MB)</span>
+            </div>
+        </div>
+
+        <div class="loading-box" id="docLoading">
+            <div class="spinner"></div>
+            <span id="docLoadingText">Analyzing plant & fetching live internet details...</span>
+        </div>
+
+        <!-- RESULTS SECTION -->
+        <div class="results-grid">
+            <div class="result-card full-span" id="doctorResultCard">
+                <h3>Plant / Crop Analysis Result</h3>
+                <p class="possible-issue" style="margin-bottom:0;">Upload ANY photo (onion, tomato, random leaf, flower, crop) OR type a name above to get detailed information directly from AI / Wikipedia & iNaturalist.</p>
+            </div>
+
+            <div class="result-card">
+                <h3>Recent Scans</h3>
+                <div class="history-list" id="doctorHistory">
+                    <p style="font-size:12px;color:#6B7280;">Loading recent scans...</p>
+                </div>
+            </div>
+
+            <div class="result-card checklist">
+                <h3>Best Photo Tips</h3>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <span>Use natural daylight and keep the leaf/flower in focus</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <span>Capture close-up of spots, veins, or petals</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <span>Works for Onion, Wheat, Rice, Cotton, Neem, Rose, weeds & more</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <span>Switch between English & اردو anytime at top right</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kisan Dost - Admin Panel</title>
+    <meta name="theme-color" content="#1B4332">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="mobile.css">
+    <style>
+        .admin-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .admin-tab {
+            background: white;
+            border: 1px solid #d1d5db;
+            color: #1B4332;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .admin-tab.active {
+            background: #1B4332;
+            color: white;
+            border-color: #1B4332;
+        }
+        .admin-panel-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            overflow-x: auto;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 680px;
+            font-size: 12.5px;
+        }
+        .admin-table th, .admin-table td {
+            text-align: left;
+            padding: 11px 10px;
+            border-bottom: 1px solid #E5E7EB;
+            vertical-align: top;
+        }
+        .admin-table th {
+            color: #1B4332;
+            font-weight: 700;
+            background: #F4F9F4;
+        }
+        .admin-select {
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+        }
+        .admin-btn-sm {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .admin-btn-danger { background: #fde8e8; color: #9b1c1c; }
+        .admin-btn-ok { background: #e7f7ec; color: #176b35; }
+        .status-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-pill.ok { background: #d1fae5; color: #065f46; }
+        .status-pill.warn { background: #fef3c7; color: #92400e; }
+        .status-pill.bad { background: #fee2e2; color: #991b1b; }
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .admin-stat {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .admin-stat h4 { font-size: 12px; color: #6B7280; margin-bottom: 6px; }
+        .admin-stat h2 { font-size: 26px; color: #1B4332; }
+        .admin-guard {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .admin-guard h2 { color: #1B4332; margin-bottom: 10px; }
+        .admin-guard p { color: #4B5563; font-size: 13px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="35" height="35">
+                <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#A3DE5C"/>
+                <rect x="47" y="35" width="6" height="40" fill="#1B4332"/>
+                <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#1B4332"/>
+                <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#2D6A4F"/>
+                <path d="M20 65 C35 70 65 70 80 65" stroke="#1B4332" stroke-width="6" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <h2>KISAN DOST</h2>
+                <p>Admin Console</p>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="03_dashboard.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Dashboard
+            </a>
+            <a href="admin.html" class="nav-item active">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                Admin Panel
+            </a>
+            <a href="05_crop_doctor.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm-1 14h2v-2h-2v2zm0-10v6h2V6h-2z"/></svg>
+                Crop Doctor
+            </a>
+            <a href="07_mandi.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                Mandi & Sell
+            </a>
+            <a href="09_report.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+                Reports
+            </a>
+            <a href="10_profile.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                Profile & Voice
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div class="greeting">
+                <h1>Admin Panel 🛡️</h1>
+                <p>Manage registered farmers, reports, transport requests, mandi listings & AI scans.</p>
+            </div>
+            <div class="top-actions">
+                <a href="03_dashboard.html" class="kd-lang-btn" style="text-decoration:none;">← Back to App</a>
+                <div class="profile-icon" onclick="window.location.href='10_profile.html'">AD</div>
+            </div>
+        </div>
+
+        <div id="adminRoot">
+            <div class="admin-panel-card">Loading admin data...</div>
+        </div>
+    </main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+/* =========================================
+   10_profile.css - Kisan Dost Profile & Voice
+========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #F4F9F4;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    width: 260px;
+    background-color: #1B4332;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    margin-bottom: 30px;
+}
+
+.sidebar-logo h2 { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+.sidebar-logo p { font-size: 10px; color: #A3B18A; margin-top: -2px; }
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 15px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    color: #D1D5DB;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.nav-item:hover, .nav-item.active {
+    background-color: #2D6A4F;
+    color: white;
+    font-weight: 500;
+}
+
+.nav-item svg { width: 18px; height: 18px; fill: currentColor; }
+
+.sidebar-footer { margin-top: auto; padding: 0 15px 20px 15px; }
+
+.help-box {
+    background-color: #2D6A4F;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.help-box p { font-size: 12px; margin-bottom: 10px; }
+
+.help-box button {
+    background-color: #1B4332;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ================= MAIN CONTENT ================= */
+.main-content {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    padding: 30px 40px;
+}
+
+/* Top Bar */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+.greeting h1 { font-size: 24px; color: #1B4332; font-weight: 700; }
+.greeting p { font-size: 13px; color: #6B7280; margin-top: 3px; }
+
+.top-actions { display: flex; align-items: center; gap: 15px; }
+
+.lang-switch {
+    background-color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4B5563;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    background-color: #A3D48D;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #1B4332;
+    cursor: pointer;
+}
+
+/* Grid Layout */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 25px;
+}
+
+/* Cards */
+.card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.card h3 {
+    font-size: 16px;
+    color: #1B4332;
+    font-weight: 600;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #E5E7EB;
+    padding-bottom: 15px;
+}
+
+/* Account Details */
+.user-name {
+    font-size: 20px;
+    color: #1B4332;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.user-meta {
+    font-size: 12px;
+    color: #6B7280;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 11px;
+    color: #374151;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    outline: none;
+    background-color: #F9FAFB;
+}
+
+.form-control:focus {
+    border-color: #2D6A4F;
+    background-color: white;
+}
+
+.btn-submit {
+    background-color: #1B4332;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    margin-top: 10px;
+}
+
+.btn-submit:hover { background-color: #2D6A4F; }
+
+/* Language Section */
+.lang-tags {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.lang-tag {
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: #E5EAE7;
+    color: #1B4332;
+}
+
+.lang-tag.active {
+    background-color: #1B4332;
+    color: white;
+}
+
+.helper-text {
+    font-size: 11px;
+    color: #6B7280;
+}
+
+/* Voice Assistant Card */
+.voice-card {
+    background-color: #1B4332;
+    color: white;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.voice-card .tag {
+    background-color: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.voice-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.voice-card p {
+    font-size: 12px;
+    color: #A3B18A;
+    margin-bottom: 25px;
+}
+
+.mic-btn {
+    width: 80px;
+    height: 80px;
+    background-color: #A3DE5C;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: 20px;
+    box-shadow: 0 0 0 10px rgba(163, 222, 92, 0.1);
+    transition: 0.3s;
+}
+
+.mic-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 15px rgba(163, 222, 92, 0.15);
+}
+
+.mic-btn svg {
+    width: 35px;
+    height: 35px;
+    fill: #1B4332;
+}
+
+.voice-card .subtext {
+    font-size: 11px;
+    color: #D1D5DB;
+}
+
+/* Sample Prompts */
+.prompts-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.prompts-card h4 {
+    font-size: 12px;
+    color: #9CA3AF;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 15px;
+}
+
+.prompt-item {
+    background-color: #F9FAFB;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #4B5563;
+    margin-bottom: 10px;
+    border: 1px solid #E5E7EB;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.prompt-item:hover {
+    background-color: #F4F9F4;
+    border-color: #A3D48D;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .profile-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; width: 100%; padding: 20px; }
+}

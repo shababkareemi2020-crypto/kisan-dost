@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kisan Dost - Welcome</title>
+    <meta name="theme-color" content="#1B4332">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F4F9F4; /* Light green background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .splash-container {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            background: #ffffff;
+            padding: 50px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .splash-text {
+            width: 50%;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        
+        .logo-svg {
+            width: 50px;
+            height: 50px;
+        }
+
+        .logo-area h2 {
+            color: #1B4332;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .splash-text h1 {
+            font-size: 48px;
+            color: #1B4332;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .splash-text p {
+            color: #6B7280;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .splash-buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: #1B4332;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: 0.3s;
+            border: 2px solid #1B4332;
+        }
+
+        .btn-primary:hover {
+            background-color: #2D6A4F;
+            border-color: #2D6A4F;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #2D6A4F;
+            border: 1px solid #cbd5e1;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            border-color: #2D6A4F;
+            background-color: #F4F9F4;
+        }
+
+        .splash-image {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #F4F9F4;
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        
+        .illustration-svg {
+            width: 100%;
+            max-width: 380px;
+            height: auto;
+        }
+
+        .image-caption {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #4B5563;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .splash-container {
+                flex-direction: column;
+                padding: 30px;
+            }
+            .splash-text, .splash-image {
+                width: 100%;
+            }
+            .splash-text h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="splash-container">
+        
+        <!-- Left Side: Text & Buttons -->
+        <div class="splash-text">
+            <div class="logo-area">
+                <!-- Logo SVG -->
+                <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#1B6A4D"/>
+                    <rect x="47" y="35" width="6" height="40" fill="#FFFFFF"/>
+                    <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#A3DE5C"/>
+                    <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#C2F28C"/>
+                    <path d="M20 65 C35 70 65 70 80 65" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    <path d="M25 80 C40 85 60 85 75 80" stroke="#A3DE5C" stroke-width="6" fill="none" stroke-linecap="round"/>
+                </svg>
+                <h2>KISAN DOST</h2>
+            </div>
+            
+            <h1>Your farm. Your future.<br>Our promise.</h1>
+            <p>A trusted digital companion for Pakistani farmers — protect crops, make smarter sales, and grow with confidence.</p>
+            
+            <div class="splash-buttons">
+                <a href="02_login.html" class="btn-primary">Get started</a>
+                <button class="btn-secondary">Explore platform <span>→</span></button>
+            </div>
+        </div>
+
+        <!-- Right Side: Illustration -->
+        <div class="splash-image">
+            <!-- Illustration SVG -->
+            <svg class="illustration-svg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Background Soil/Hill -->
+                <path d="M 50 220 Q 200 150 350 220 L 350 260 L 50 260 Z" fill="#A3D48D"/>
+                <path d="M 50 220 Q 200 150 350 220" stroke="#1B6A4D" stroke-width="4" fill="none"/>
+                
+                <!-- White curved lines on hill -->
+                <path d="M 70 230 Q 200 170 330 230" stroke="#FFFFFF" stroke-width="4" fill="none"/>
+                <path d="M 90 245 Q 200 190 310 245" stroke="#FFFFFF" stroke-width="4" fill="none"/>
+
+                <!-- Left Small Leaf -->
+                <path d="M 90 200 Q 70 180 100 170 Q 110 190 90 200 Z" fill="#2D6A4F"/>
+                <path d="M 100 170 Q 110 190 90 200" stroke="#1B4332" stroke-width="2" fill="none"/>
+
+                <!-- Right Small Leaf -->
+                <path d="M 310 200 Q 330 180 300 170 Q 290 190 310 200 Z" fill="#2D6A4F"/>
+                <path d="M 300 170 Q 290 190 310 200" stroke="#1B4332" stroke-width="2" fill="none"/>
+
+                <!-- Sun -->
+                <circle cx="300" cy="90" r="25" fill="#F4B855"/>
+
+                <!-- Main Plant Stem -->
+                <path d="M 200 220 Q 190 170 200 130" stroke="#1B6A4D" stroke-width="6" fill="none" stroke-linecap="round"/>
+                
+                <!-- Main Plant Left Leaf -->
+                <path d="M 195 160 Q 140 140 140 100 Q 180 100 195 160 Z" fill="#2D6A4F"/>
+                
+                <!-- Main Plant Right Leaf -->
+                <path d="M 205 140 Q 260 120 270 70 Q 210 80 205 140 Z" fill="#A3DE5C"/>
+            </svg>
+            
+            <p class="image-caption">Rooted in local knowledge. Powered by smart tools.</p>
+        </div>
+    </div>
+
+
+<script src="app.js"></script>
+</body>
+</html>

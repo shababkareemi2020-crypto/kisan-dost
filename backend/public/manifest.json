@@ -1,0 +1,19 @@
+{
+  "name": "Kisan Dost - Fasal Ka Saathi",
+  "short_name": "Kisan Dost",
+  "description": "Smart farming companion for Pakistani farmers: AI Crop Doctor, Weather Alerts, Mandi Rates, Transport, Reports & Voice Assistant.",
+  "start_url": "/01_splash.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F9F4",
+  "theme_color": "#1B4332",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

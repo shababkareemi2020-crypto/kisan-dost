@@ -1,0 +1,13 @@
+{
+  "appId": "pk.kisandost.app",
+  "appName": "Kisan Dost",
+  "webDir": "../backend/public",
+  "server": {
+    "androidScheme": "https",
+    "url": "https://REPLACE_WITH_YOUR_DEPLOYED_URL.onrender.com",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

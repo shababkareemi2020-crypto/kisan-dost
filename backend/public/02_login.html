@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kisan Dost - Login & Register</title>
+    <meta name="theme-color" content="#1B4332">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS SAME AS BEFORE */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: #F4F9F4; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .login-container { display: flex; width: 100%; max-width: 1100px; height: 720px; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); }
+        
+        .login-left { width: 45%; background-color: #194D33; padding: 40px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .left-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; z-index: 2; }
+        .left-logo h2 { color: #ffffff; font-size: 14px; font-weight: 600; letter-spacing: 1px; }
+        .login-left-text h1 { color: #ffffff; font-size: 34px; font-weight: 700; line-height: 1.2; margin-bottom: 15px; z-index: 2; }
+        .login-left-text p { color: #A3B18A; font-size: 13px; line-height: 1.6; z-index: 2; }
+        .illustration-box { flex-grow: 1; display: flex; justify-content: center; align-items: center; margin-top: 20px; z-index: 1; }
+        .illustration-box svg { width: 100%; max-width: 280px; height: auto; display: block; }
+        .bottom-caption { color: #6B7280; font-size: 11px; margin-top: 20px; z-index: 2; }
+
+        .login-right { width: 55%; padding: 30px 70px; display: flex; flex-direction: column; justify-content: center; background-color: #F8FAF8; overflow-y: auto; }
+        .form-header-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .form-header-logo h3 { color: #194D33; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+        .login-right h2 { color: #194D33; font-size: 26px; font-weight: 700; margin-bottom: 5px; }
+        .login-right p.subtitle { color: #6B7280; font-size: 13px; margin-bottom: 20px; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { padding: 8px 20px; border-radius: 6px; border: 1px solid #E5E7EB; background: #ffffff; color: #4B5563; font-size: 13px; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.3s; }
+        .tab-btn.active { background-color: #E5EAE7; color: #194D33; border-color: #D1D5DB; font-weight: 600; }
+
+        .form-container { display: none; }
+        .form-container.active-form { display: block; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #374151; font-weight: 600; margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 10px 15px; border: 1px solid #E5E7EB; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; transition: 0.3s; background-color: #ffffff; }
+        .form-control:focus { border-color: #194D33; box-shadow: 0 0 0 2px rgba(25, 77, 51, 0.1); }
+        .forgot-pass { display: block; text-align: right; font-size: 11px; color: #194D33; text-decoration: none; margin-top: 5px; margin-bottom: 15px; font-weight: 500; }
+        .btn-login { width: 100%; padding: 12px; background-color: #194D33; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.3s; margin-bottom: 15px; margin-top: 10px; }
+        .btn-login:hover { background-color: #123824; }
+        .terms-text { font-size: 10px; color: #9CA3AF; line-height: 1.8; }
+        .terms-text a { color: #194D33; text-decoration: none; font-weight: 600; cursor: pointer; }
+
+        .error-msg { color: #DC2626; font-size: 10px; margin-top: 4px; display: none; font-weight: 500; }
+        .form-control.input-error { border-color: #DC2626; background-color: #FEF2F2; }
+
+        @media (max-width: 850px) {
+            .login-container { flex-direction: column; height: auto; }
+            .login-left, .login-right { width: 100%; }
+            .login-right { padding: 40px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        
+        <!-- LEFT SIDE -->
+        <div class="login-left">
+            <div class="left-logo">
+                <svg width="25" height="25" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#A3DE5C"/>
+                    <rect x="47" y="35" width="6" height="40" fill="#194D33"/>
+                    <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#194D33"/>
+                    <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#2D6A4F"/>
+                    <path d="M20 65 C35 70 65 70 80 65" stroke="#194D33" stroke-width="6" fill="none" stroke-linecap="round"/>
+                </svg>
+                <h2>KISAN DOST</h2>
+            </div>
+
+            <div class="login-left-text">
+                <h1>Good farming starts with the right support.</h1>
+                <p>Your crops, your market and your farming community — all in one place.</p>
+            </div>
+
+            <div class="illustration-box">
+                <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="220" cy="50" r="22" fill="#F4B855"/>
+                    <path d="M 30 170 Q 150 110 270 170 L 270 190 L 30 190 Z" fill="#A3D48D"/>
+                    <path d="M 30 170 Q 150 110 270 170" stroke="#194D33" stroke-width="3" fill="none"/>
+                    <path d="M 60 170 Q 150 130 240 170" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+                    <path d="M 80 180 Q 150 145 220 180" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+                    <path d="M 60 160 Q 40 140 70 130 Q 80 150 60 160 Z" fill="#194D33"/>
+                    <path d="M 70 130 Q 80 150 60 160" stroke="#0F2E1D" stroke-width="1.5" fill="none"/>
+                    <path d="M 230 160 Q 250 140 220 130 Q 210 150 230 160 Z" fill="#194D33"/>
+                    <path d="M 220 130 Q 210 150 230 160" stroke="#0F2E1D" stroke-width="1.5" fill="none"/>
+                    <path d="M 150 170 Q 140 130 150 100" stroke="#194D33" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <path d="M 145 130 Q 100 110 100 70 Q 130 70 145 130 Z" fill="#194D33"/>
+                    <path d="M 155 115 Q 190 90 200 50 Q 160 60 155 115 Z" fill="#A3DE5C"/>
+                </svg>
+            </div>
+
+            <div class="bottom-caption">Kisan Dost · Rural Pakistan</div>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="login-right">
+            <div class="form-header-logo">
+                <h3>KISAN DOST</h3>
+            </div>
+
+            <h2 id="form-heading">Welcome back, farmer</h2>
+            <p class="subtitle" id="form-subheading">Sign in to continue to your farm workspace.</p>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">Log in</button>
+                <button class="tab-btn" onclick="switchTab('register')">Create account</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="login-form" class="form-container active-form">
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label>Mobile number or email</label>
+                        <input type="text" id="loginId" class="form-control" placeholder="e.g. 03001234567">
+                        <div class="error-msg" id="loginIdError">Valid Mobile ya Email dalain.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password">
+                        <div class="error-msg" id="loginPassError">Password min 8 characters.</div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <label style="font-size: 11px; color: #6B7280; font-weight: 400;">Remember me</label>
+                        <a href="#" class="forgot-pass" style="margin: 0;">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-login">Log in to Kisan Dost</button>
+                </form>
+            </div>
+
+            <!-- REGISTER FORM -->
+            <div id="register-form" class="form-container">
+                <form id="registerForm" novalidate>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" class="form-control" placeholder="e.g. Muhammad Ali">
+                        <div class="error-msg" id="regNameError">Please enter your name.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="abc@gmail.com">
+                        <div class="error-msg" id="regEmailError">Email format abc@gmail.com</div>
+                    </div>
+                    
+                    <!-- CNIC FIELD WAPAS ADD KAR DIYA HAI -->
+                    <div class="form-group">
+                        <label>CNIC Number</label>
+                        <input type="text" id="regCnic" class="form-control" placeholder="e.g. 3520212345678" maxlength="13">
+                        <div class="error-msg" id="regCnicError">CNIC exact 13 digit.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mobile number</label>
+                        <input type="text" id="regMobile" class="form-control" placeholder="e.g. 03001234567" maxlength="11">
+                        <div class="error-msg" id="regMobileError">Mobile number exact 11 digits.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" class="form-control" placeholder="Min 8 characters">
+                        <div class="error-msg" id="regPassError">Password mini 8 characters.</div>
+                    </div>
+                    <button type="submit" class="btn-login">Create Account</button>
+                </form>
+            </div>
+
+            <p class="terms-text">
+                New to Kisan Dost? <a onclick="switchTab('register')">Create your farmer account</a><br>
+                Registered in Lahore, Pakistan · <a href="#">Privacy</a> · <a href="#">Terms</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        function switchTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const heading = document.getElementById('form-heading');
+            const subheading = document.getElementById('form-subheading');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.add('active-form');
+                registerForm.classList.remove('active-form');
+                heading.innerText = "Welcome back, farmer";
+                subheading.innerText = "Sign in to continue to your farm workspace.";
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else if (tab === 'register') {
+                registerForm.classList.add('active-form');
+                loginForm.classList.remove('active-form');
+                heading.innerText = "Join Kisan Dost";
+                subheading.innerText = "Create your account to start growing.";
+                tabs[1].classList.add('active');
+                tabs[0].classList.remove('active');
+            }
+        }
+
+        </script>
+
+<script src="app.js"></script>
+</body>
+</html>
