@@ -11,6 +11,24 @@
     <link rel="stylesheet" href="crop_doctor.css">
     <link rel="stylesheet" href="mobile.css">
     <style>
+        .upload-banner {
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .upload-text {
+            flex: 1 1 360px;
+            min-width: 0;
+            padding-right: 0 !important;
+        }
+        .upload-box {
+            flex: 0 0 260px;
+            max-width: 100%;
+        }
+        .result-card, .plant-hero-meta {
+            min-width: 0;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
         .doctor-search-bar {
             display: flex;
             gap: 10px;
@@ -305,7 +323,7 @@
 
         <!-- UPLOAD & LIVE SEARCH BANNER -->
         <div class="upload-banner">
-            <div class="upload-text" style="flex:1; padding-right:20px;">
+            <div class="upload-text">
                 <span style="font-size: 10px; font-weight: 700; color: #2D6A4F; letter-spacing: 1px;">AI + LIVE INTERNET PLANT IDENTIFICATION</span>
                 <h2 id="docHeroTitle">Identify any crop, leaf, vegetable, or flower.</h2>
                 <p id="docHeroDesc">Get the real name, scientific name, where it grows in the world, medicinal uses, and farming care steps — in English & Urdu.</p>
