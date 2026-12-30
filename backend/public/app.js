@@ -15,7 +15,319 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 
+// Standalone Android APK mode (runs directly inside phone without requiring a hosted backend URL)
+const KD_STANDALONE = true;
+
+function kdStoreRead(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function kdStoreWrite(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+function kdSeedStandalone() {
+  if (localStorage.getItem('kd_local_seeded_v1')) return;
+  const demoUser = {
+    id: 1, name: 'Demo Farmer', email: 'demo@kisandost.pk',
+    cnic: '3520212345671', mobile: '03001234567', role: 'farmer', pass: '12345678'
+  };
+  const adminUser = {
+    id: 2, name: 'Kisan Dost Admin', email: 'admin@kisandost.pk',
+    cnic: '3520200000001', mobile: '03000000001', role: 'admin', pass: 'admin1234'
+  };
+  kdStoreWrite('kd_local_users', [demoUser, adminUser]);
+  const nextMonth = new Date(Date.now() + 30 * 86400e3).toISOString().slice(0, 10);
+  const twoMonthsAgo = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
+  const nowIso = new Date().toISOString();
+  kdStoreWrite('kd_local_records', [
+    { id: 1, user_id: 1, resource: 'profile', payload: { mobile: '03001234567', province: 'Punjab', district: 'Lahore', farmSize: '12 acres' }, created_at: nowIso },
+    { id: 2, user_id: 1, resource: 'crops', payload: { crop: 'Wheat', field: 'North Plot', area: '5', sowing: twoMonthsAgo, harvest: nextMonth, irrigation: 'Canal' }, created_at: nowIso },
+    { id: 3, user_id: 1, resource: 'crops', payload: { crop: 'Rice', field: 'East Plot', area: '4', sowing: twoMonthsAgo, harvest: nextMonth, irrigation: 'Tubewell' }, created_at: nowIso },
+    { id: 4, user_id: 1, resource: 'mandi', payload: { crop: 'Wheat', quantity: '200', price: '115' }, created_at: nowIso },
+    { id: 5, user_id: 1, resource: 'mandi', payload: { crop: 'Basmati Rice', quantity: '150', price: '285' }, created_at: nowIso }
+  ]);
+  localStorage.setItem('kd_local_next_id', '10');
+  localStorage.setItem('kd_local_seeded_v1', '1');
+}
+function kdNextId() {
+  const n = Number(localStorage.getItem('kd_local_next_id') || '10') + 1;
+  localStorage.setItem('kd_local_next_id', String(n));
+  return n;
+}
+function kdCurrentLocalUser() {
+  const users = kdStoreRead('kd_local_users', []);
+  const u = user();
+  return users.find(x => x.id === u.id) || users[0] || null;
+}
+function kdPublicUser(u) {
+  return { id: u.id, name: u.name, email: u.email, cnic: u.cnic, mobile: u.mobile, role: u.role || 'farmer' };
+}
+
+async function kdWikiSummary(lang, query) {
+  const host = lang === 'ur' ? 'ur.wikipedia.org' : 'en.wikipedia.org';
+  try {
+    const sRes = await fetch(`https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&format=json&origin=*`);
+    const sData = await sRes.json();
+    const title = sData?.query?.search?.[0]?.title;
+    if (!title) return null;
+    const sumRes = await fetch(`https://${host}/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+    if (!sumRes.ok) return null;
+    return await sumRes.json();
+  } catch (e) { return null; }
+}
+
+async function kdStandaloneDoctorLookup(q) {
+  const [enSum, urSum] = await Promise.all([kdWikiSummary('en', q), kdWikiSummary('ur', q)]);
+  if (!enSum && !urSum) {
+    throw new Error('Plant/crop nahi mila. Sahi naam likhein (e.g. Wheat, Onion, Neem, Rose, Mango).');
+  }
+  const nameEn = enSum?.title || q;
+  const nameUr = urSum?.title || nameEn;
+  const thumb = enSum?.thumbnail?.source || urSum?.thumbnail?.source || null;
+  const descEn = enSum?.description || 'Plant / Crop information';
+  const analysis = {
+    source: 'Wikipedia Live',
+    commonNameEn: nameEn,
+    commonNameUr: nameUr,
+    scientificName: enSum?.description || '',
+    categoryEn: 'Live Botanical Lookup',
+    categoryUr: 'ویکیپیڈیا لائیو معلومات',
+    summaryEn: enSum?.extract || descEn,
+    summaryUr: urSum?.extract || enSum?.extract || '',
+    pakistanDistributionEn: 'Commonly researched by Pakistani farmers. Check local agriculture extension guidance for district-specific sowing times.',
+    pakistanDistributionUr: 'پاکستانی کاشتکاروں کے لیے مفید پودا/فصل۔ اپنے ضلع کے مطابق بوائی کے وقت کے لیے محکمہ زراعت سے رہنمائی لیں۔',
+    careStepsEn: [
+      'Ensure well-drained soil and proper sunlight for healthy growth.',
+      'Monitor leaves weekly for yellowing, spots, or pest damage.',
+      'Avoid over-irrigation to prevent root rot and fungal disease.'
+    ],
+    careStepsUr: [
+      'صحت مند نشوونما کے لیے مناسب نکاس آب اور دھوپ یقینی بنائیں۔',
+      'ہر ہفتے پتوں پر پیلاہٹ، دھبوں یا کیڑوں کی جانچ کریں۔',
+      'جڑ گلنے اور پھپھوندی سے بچنے کے لیے ضرورت سے زیادہ پانی نہ دیں۔'
+    ],
+    thumbnail: thumb,
+    wikipediaEnUrl: enSum?.content_urls?.desktop?.page || '',
+    wikipediaUrUrl: urSum?.content_urls?.desktop?.page || ''
+  };
+  return analysis;
+}
+
+async function kdStandaloneVoiceAsk(question, lang) {
+  const q = String(question || '').toLowerCase();
+  const isUr = lang === 'ur' || /[\u0600-\u06FF]/.test(question || '');
+  if (/weather|mausam|barish|rain|temp|موسم|بارش/.test(q)) {
+    try {
+      const cityMatch = question.match(/(?:in|at|of|ka|ki|ke)?\s*(lahore|karachi|islamabad|multan|faisalabad|peshawar|quetta|rawalpindi|gujranwala|sialkot|sargodha|bahawalpur|hyderabad|sukkur|sahiwal|okara)/i);
+      const city = cityMatch ? cityMatch[1] : (kdStoreRead('kd_local_records', []).find(r => r.resource === 'profile')?.payload?.district || 'Lahore');
+      const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&countryCode=PK&name=' + encodeURIComponent(city))).json();
+      if (g.results?.[0]) {
+        const { latitude, longitude, name } = g.results[0];
+        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`)).json();
+        const c = w.current;
+        return {
+          answer: isUr
+            ? `${name} کا موجودہ موسم: درجہ حرارت ${Math.round(c.temperature_2m)}°C، نمی ${c.relative_humidity_2m}%، ہوا ${Math.round(c.wind_speed_10m)} km/h (${sky(c.weather_code)})۔`
+            : `Live weather in ${name}: ${Math.round(c.temperature_2m)}°C, Humidity ${c.relative_humidity_2m}%, Wind ${Math.round(c.wind_speed_10m)} km/h (${sky(c.weather_code)}).`,
+          source: 'Open-Meteo Live'
+        };
+      }
+    } catch (e) {}
+  }
+  const guides = [
+    { re: /wheat|gandum|گندم/, en: 'Wheat (Gandum): Best sowing is Nov 1–25 in Punjab. Apply DAP at sowing, first irrigation at 20–25 days (crown root stage), and split Urea across 1st and 2nd irrigation.', ur: 'گندم: پنجاب میں کاشت کا بہترین وقت 1 تا 25 نومبر ہے۔ بوائی پر ڈی اے پی، پہلا پانی 20 تا 25 دن بعد اور یوریا پہلے و دوسرے پانی پر تقسیم کر کے ڈالیں۔' },
+    { re: /rice|chawal|paddy|چاول|دھان/, en: 'Rice (Chawal): Transplant nursery in June–July. Maintain 2–3 inches standing water during vegetative growth and drain 10–15 days before harvest.', ur: 'چاول/دھان: پنیری جون جولائی میں منتقل کریں۔ بڑھوتری کے دوران 2 تا 3 انچ پانی کھڑا رکھیں اور کٹائی سے 10 تا 15 دن پہلے پانی بند کریں۔' },
+    { re: /cotton|kapas|کپاس/, en: 'Cotton (Kapas): Sow in April–May. Watch for whitefly, pink bollworm, and leaf curl virus; avoid over-using nitrogen.', ur: 'کپاس: اپریل مئی میں کاشت کریں۔ سفید مکھی، گلابی سنڈی اور پتا مروڑ وائرس پر نظر رکھیں اور نائٹروجن حد سے زیادہ استعمال نہ کریں۔' },
+    { re: /onion|piyaz|پیاز/, en: 'Onion (Piyaz): Prefers loose, well-drained loamy soil. Irrigate lightly every 7–10 days and stop watering 2 weeks before harvest for better shelf life.', ur: 'پیاز: بھربھری اور اچھے نکاس والی زمین بہترین ہے۔ ہر 7 تا 10 دن بعد ہلکا پانی لگائیں اور برداشت سے 2 ہفتے پہلے پانی روک دیں۔' },
+    { re: /fertilizer|urea|dap|khad|کھاد|یوریا/, en: 'Balanced Fertilizer Tip: Always apply phosphorus (DAP) and potash at sowing. Split nitrogen (Urea) into 2–3 doses based on crop stage and soil test.', ur: 'کھاد کا مشورہ: ڈی اے پی اور پوٹاش بوائی کے وقت ڈالیں۔ یوریا فصل کے مرحلے کے مطابق 2 تا 3 اقساط میں دیں۔' },
+    { re: /pest|keera|spray|insect|کیڑا|سپرے/, en: 'Pest Control Tip: Inspect the underside of leaves in early morning. Identify the exact pest before spraying and follow label dosage with protective gear.', ur: 'کیڑوں سے بچاؤ: صبح سویرے پتوں کے نیچے معائنہ کریں۔ سپرے سے پہلے کیڑے کی درست پہچان کریں اور حفاظتی تدابیر اختیار کریں۔' }
+  ];
+  for (const g of guides) {
+    if (g.re.test(q)) return { answer: isUr ? g.ur : g.en, source: 'Kisan Dost Offline Guide' };
+  }
+  const wiki = await kdWikiSummary(isUr ? 'ur' : 'en', question);
+  if (wiki?.extract) return { answer: wiki.extract.slice(0, 480), source: 'Wikipedia Live' };
+  return {
+    answer: isUr
+      ? 'میں گندم، چاول، کپاس، پیاز، کھاد، پانی، کیڑوں اور لائیو موسم (مثلاً "Lahore ka mausam") میں مدد کر سکتا ہوں۔ آپ کسی بھی فصل یا پودے کا نام لکھ کر پوچھ سکتے ہیں!'
+      : 'I can help with Wheat, Rice, Cotton, Onion, fertilizers, irrigation, pest control, and live weather (e.g. "weather in Lahore"). Ask me about any crop or plant!',
+    source: 'Kisan Dost Standalone'
+  };
+}
+
+async function kdStandaloneApi(url, method = 'GET', body) {
+  kdSeedStandalone();
+  const [rawPath, rawQuery = ''] = url.split('?');
+  const qs = new URLSearchParams(rawQuery);
+  const users = kdStoreRead('kd_local_users', []);
+  const recs = kdStoreRead('kd_local_records', []);
+  const me = kdCurrentLocalUser();
+
+  // Auth
+  if (rawPath === '/auth/register' && method === 'POST') {
+    const email = String(body?.email || '').trim().toLowerCase();
+    const cnic = String(body?.cnic || '').replace(/\D/g, '');
+    const mobile = String(body?.mobile || '').replace(/\D/g, '');
+    if (users.some(u => u.email === email || u.cnic === cnic || u.mobile === mobile)) {
+      throw new Error('Is email, CNIC ya mobile se account pehle se mojood hai.');
+    }
+    const newUser = {
+      id: kdNextId(), name: String(body.name || '').trim(), email, cnic, mobile,
+      role: 'farmer', pass: String(body.password || '')
+    };
+    users.push(newUser);
+    kdStoreWrite('kd_local_users', users);
+    return { success: true, message: 'Account ban gaya! Ab login karein.' };
+  }
+  if (rawPath === '/auth/login' && method === 'POST') {
+    const id = String(body?.loginId || '').trim().toLowerCase();
+    const pw = String(body?.password || '');
+    const match = users.find(u => u.email === id || u.cnic === id || u.mobile === id);
+    if (!match || match.pass !== pw) {
+      throw new Error('Ghalat login ID ya password. Demo: demo@kisandost.pk / 12345678');
+    }
+    return { success: true, token: 'kd-local-' + match.id, user: kdPublicUser(match) };
+  }
+  if (rawPath === '/me') {
+    if (!me) throw new Error('Please log in first.');
+    if (method === 'PUT') {
+      me.mobile = String(body?.mobile || me.mobile).trim();
+      kdStoreWrite('kd_local_users', users);
+    }
+    return { success: true, user: kdPublicUser(me) };
+  }
+
+  // Listings
+  if (rawPath === '/listings' && method === 'GET') {
+    const rows = recs.filter(r => r.resource === 'mandi').sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return {
+      success: true,
+      data: rows.map(r => {
+        const owner = users.find(u => u.id === r.user_id) || {};
+        const prof = recs.find(p => p.user_id === r.user_id && p.resource === 'profile')?.payload || {};
+        return {
+          id: r.id, ...r.payload, created_at: r.created_at,
+          seller: owner.name || 'Farmer',
+          district: prof.district || 'Punjab',
+          mobile: owner.mobile || '',
+          isMine: me ? r.user_id === me.id : false
+        };
+      })
+    };
+  }
+
+  // Crop Doctor
+  if (rawPath === '/doctor/lookup' && method === 'GET') {
+    const q = (qs.get('q') || '').trim();
+    if (!q) throw new Error('Please plant ya crop ka naam likhein.');
+    const analysis = await kdStandaloneDoctorLookup(q);
+    recs.push({ id: kdNextId(), user_id: me?.id || 1, resource: 'doctor', payload: { query: q, analysis, photo: analysis.thumbnail }, created_at: new Date().toISOString() });
+    kdStoreWrite('kd_local_records', recs);
+    return { success: true, analysis };
+  }
+  if (rawPath === '/doctor/analyze' && method === 'POST') {
+    recs.push({ id: kdNextId(), user_id: me?.id || 1, resource: 'doctor', payload: { query: 'Saved photo', photo: body?.image || null }, created_at: new Date().toISOString() });
+    kdStoreWrite('kd_local_records', recs);
+    return {
+      success: true,
+      requiresApiKey: true,
+      messageEn: 'Photo saved on your phone! Automatic AI image identification needs a live backend server with GEMINI_API_KEY. Meanwhile, type any plant name (e.g. Wheat, Onion, Neem, Rose) above for live Wikipedia details!',
+      messageUr: 'تصویر آپ کے فون پر محفوظ ہو گئی ہے! تصویر سے خودکار AI پہچان کے لیے لائیو سرور اور GEMINI_API_KEY درکار ہے۔ فی الحال اوپر سرچ باکس میں نام لکھیں (مثلاً Wheat, Onion, Neem, Rose) اور لائیو معلومات حاصل کریں!'
+    };
+  }
+
+  // Voice / Chat
+  if (rawPath === '/voice/ask' && method === 'POST') {
+    return { success: true, ...(await kdStandaloneVoiceAsk(body?.question, body?.lang)) };
+  }
+  if (rawPath === '/voice/transcribe' && method === 'POST') {
+    throw new Error('Offline APK mode: Please use the mic button (device speech) or type your question in the chat box.');
+  }
+
+  // Records CRUD: /records/:res or /records/:res/:id
+  const recMatch = rawPath.match(/^\/records\/([a-z]+)(?:\/(\d+))?$/);
+  if (recMatch) {
+    const [, resource, idStr] = recMatch;
+    const id = idStr ? Number(idStr) : null;
+    if (method === 'GET') {
+      const mine = recs
+        .filter(r => r.resource === resource && (!me || r.user_id === me.id))
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(r => ({ id: r.id, ...r.payload, created_at: r.created_at }));
+      return { success: true, data: mine };
+    }
+    if (method === 'POST') {
+      const item = { id: kdNextId(), user_id: me?.id || 1, resource, payload: body || {}, created_at: new Date().toISOString() };
+      recs.push(item);
+      kdStoreWrite('kd_local_records', recs);
+      return { success: true, id: item.id, message: 'Saved.' };
+    }
+    if (method === 'PUT' && id) {
+      const idx = recs.findIndex(r => r.id === id && r.resource === resource);
+      if (idx === -1) throw new Error('Record not found.');
+      recs[idx].payload = { ...recs[idx].payload, ...(body || {}) };
+      kdStoreWrite('kd_local_records', recs);
+      return { success: true, message: 'Updated.' };
+    }
+    if (method === 'DELETE' && id) {
+      const filtered = recs.filter(r => !(r.id === id && r.resource === resource));
+      kdStoreWrite('kd_local_records', filtered);
+      return { success: true, message: 'Deleted.' };
+    }
+  }
+
+  // Admin Panel
+  if (rawPath === '/admin/overview' && method === 'GET') {
+    if (me?.role !== 'admin') throw new Error('Admin access required. Demo Admin: admin@kisandost.pk / admin1234');
+    const counts = { users: users.length, crops: 0, mandi: 0, transport: 0, storage: 0, reports: 0, doctor: 0 };
+    recs.forEach(r => { if (counts[r.resource] !== undefined) counts[r.resource]++; });
+    return { success: true, stats: counts, counts, ai: { geminiConfigured: false } };
+  }
+  if (rawPath === '/admin/users' && method === 'GET') {
+    return { success: true, data: users.map(u => ({ ...kdPublicUser(u), created_at: new Date().toISOString() })) };
+  }
+  const roleMatch = rawPath.match(/^\/admin\/users\/(\d+)\/role$/);
+  if (roleMatch && method === 'PATCH') {
+    const u = users.find(x => x.id === Number(roleMatch[1]));
+    if (u) { u.role = body?.role || u.role; kdStoreWrite('kd_local_users', users); }
+    return { success: true, message: 'Role updated.' };
+  }
+  const admStatusMatch = rawPath.match(/^\/admin\/records\/([a-z]+)\/(\d+)\/status$/);
+  if (admStatusMatch && method === 'PATCH') {
+    const r = recs.find(x => x.resource === admStatusMatch[1] && x.id === Number(admStatusMatch[2]));
+    if (r) {
+      r.payload.status = body?.status || r.payload.status;
+      if (body?.adminNote !== undefined) r.payload.adminNote = body.adminNote;
+      kdStoreWrite('kd_local_records', recs);
+    }
+    return { success: true, message: 'Status updated.' };
+  }
+  const admRecMatch = rawPath.match(/^\/admin\/records\/([a-z]+)(?:\/(\d+))?$/);
+  if (admRecMatch) {
+    const [, resource, idStr] = admRecMatch;
+    if (method === 'GET') {
+      const rows = recs.filter(r => r.resource === resource).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return {
+        success: true,
+        data: rows.map(r => {
+          const owner = users.find(u => u.id === r.user_id) || {};
+          return { id: r.id, user_name: owner.name || 'Farmer', user_email: owner.email || '', user_mobile: owner.mobile || '', ...r.payload, created_at: r.created_at };
+        })
+      };
+    }
+    if (method === 'DELETE' && idStr) {
+      kdStoreWrite('kd_local_records', recs.filter(r => !(r.resource === resource && r.id === Number(idStr))));
+      return { success: true, message: 'Deleted.' };
+    }
+  }
+
+  throw new Error('Offline APK: Unsupported action (' + rawPath + ')');
+}
+
 async function api(url, method = 'GET', body) {
+  if (KD_STANDALONE) return kdStandaloneApi(url, method, body);
   const opts = {
     method,
     headers: {
@@ -310,7 +622,11 @@ const pages = {
       location.href = d.user.role === 'admin' ? 'admin.html' : '03_dashboard.html';
     });
     const fp = $('.forgot-pass');
-    if (fp) fp.onclick = (e) => { e.preventDefault(); notice($('#loginForm'), 'Password reset ke liye admin se rabta karein.', false); };
+    if (fp) fp.onclick = (e) => { e.preventDefault(); notice($('#loginForm'), 'Demo Farmer: demo@kisandost.pk / 12345678 | Admin: admin@kisandost.pk / admin1234', true); };
+    if (KD_STANDALONE) {
+      kdSeedStandalone();
+      notice($('#loginForm'), 'Phone App Ready! Demo login: demo@kisandost.pk / 12345678 (ya Register se apna account banayein).', true);
+    }
   },
 
   async '03_dashboard.html'() {
@@ -1086,7 +1402,7 @@ const pages = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!['01_splash.html', '02_login.html', ''].includes(page)) {
+  if (!['01_splash.html', '02_login.html', 'index.html', ''].includes(page)) {
     if (!token()) return logout();
     const initials = (user().name || 'KD').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
     set('.profile-icon', initials);
