@@ -148,11 +148,62 @@ function parseDataUrl(dataUrl) {
   return { mimeType: m[1], base64: m[2] };
 }
 
-// Gemini REST helper (tries configured model, falls back to gemini-2.0-flash if needed)
+// Dynamic Gemini model discovery (never breaks when Google renames/deprecates models)
+let cachedGeminiModels = null;
+let cachedGeminiModelsAt = 0;
+
+async function getAvailableGeminiModels() {
+  if (cachedGeminiModels && Date.now() - cachedGeminiModelsAt < 30 * 60 * 1000) {
+    return cachedGeminiModels;
+  }
+  const defaults = [GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.0-flash'].filter((v, i, a) => v && a.indexOf(v) === i);
+  if (!GEMINI_API_KEY) return defaults;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(GEMINI_API_KEY)}`);
+    if (!r.ok) {
+      const txt = await r.text();
+      console.error('Gemini ListModels error:', r.status, txt.slice(0, 200));
+      return defaults;
+    }
+    const data = await r.json();
+    const usable = (data.models || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => /gemini/i.test(n) && !/embedding|imagen|tts|veo|aqa|bisect|robotics|computer-use|audio/i.test(n));
+
+    if (!usable.length) return defaults;
+    const preferred = [
+      GEMINI_MODEL,
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-flash-latest',
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite',
+      'gemini-2.5-pro'
+    ];
+    const ordered = [];
+    for (const p of preferred) {
+      if (p && usable.includes(p) && !ordered.includes(p)) ordered.push(p);
+    }
+    for (const m of usable) {
+      if (!ordered.includes(m)) ordered.push(m);
+    }
+    cachedGeminiModels = ordered.slice(0, 6);
+    cachedGeminiModelsAt = Date.now();
+    console.log('Discovered Gemini models:', cachedGeminiModels.join(', '));
+    return cachedGeminiModels;
+  } catch (e) {
+    console.error('Gemini ListModels fetch failed:', e.message);
+    return defaults;
+  }
+}
+
+// Gemini REST helper (auto-discovers working models for the user's API key)
 async function callGemini(parts, jsonMode = true) {
   if (!GEMINI_API_KEY) return null;
-  const models = [GEMINI_MODEL, 'gemini-2.0-flash', 'gemini-1.5-flash'].filter((v, i, a) => v && a.indexOf(v) === i);
+  const models = await getAvailableGeminiModels();
   let lastErr = null;
+  let firstErr = null;
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
     const body = {
@@ -165,15 +216,33 @@ async function callGemini(parts, jsonMode = true) {
       body: JSON.stringify(body)
     });
     if (!r.ok) {
-      lastErr = new Error(`Gemini (${model}) HTTP ${r.status}: ${(await r.text()).slice(0, 240)}`);
-      if (r.status === 404 || r.status === 400) continue;
-      throw lastErr;
+      const errText = (await r.text()).slice(0, 300);
+      console.error(`Gemini (${model}) HTTP ${r.status}:`, errText);
+      const err = new Error(`Gemini (${model}) HTTP ${r.status}: ${errText}`);
+      if (!firstErr) firstErr = err;
+      lastErr = err;
+      // Only silently try next model on 404 (missing model) or 429 (model quota exceeded) or 503 (busy)
+      if (r.status === 404 || r.status === 429 || r.status === 503) continue;
+      // If 400 was caused by responseMimeType JSON mode, retry once without jsonMode on same model
+      if (r.status === 400 && jsonMode && /response.*mime/i.test(errText)) {
+        const r2 = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2 } })
+        });
+        if (r2.ok) {
+          const data2 = await r2.json();
+          const text2 = data2.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          return { model, text: text2 };
+        }
+      }
+      throw err;
     }
     const data = await r.json();
     const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
     return { model, text };
   }
-  throw lastErr || new Error('Gemini API call failed.');
+  throw firstErr || lastErr || new Error('Gemini API call failed.');
 }
 
 // Live Internet Lookup: iNaturalist + Wikipedia EN + Wikipedia UR (NO API KEY NEEDED)
@@ -921,7 +990,7 @@ app.post('/api/voice/ask', auth, async (req, res) => {
     if (!question) return res.status(400).json({ success: false, message: 'Question is empty.' });
 
     if (GEMINI_API_KEY) {
-      const models = [GEMINI_MODEL, 'gemini-2.0-flash', 'gemini-1.5-flash'].filter((v, i, a) => v && a.indexOf(v) === i);
+      const models = await getAvailableGeminiModels();
       const sysText = `You are Kisan Dost AI, a smart, friendly, knowledgeable conversational assistant (especially expert in Pakistani farming, crops, plant science, scientific names, world distribution, medicinal uses, fertilizers, pests, soil, weather, and general questions).
 Reply DIRECTLY to the user's exact question in the SAME language/style they used (Urdu script if Urdu selected/typed, Roman Urdu if they typed Roman Urdu, English if English). Keep answers clear, structured, and genuinely helpful (3–6 sentences or concise bullet points). Always remind briefly before medical/pesticide application.
 If the user asks about weather for a city in Pakistan, explain current general tips and mention they can view live weather on the Weather Alerts page.`;
