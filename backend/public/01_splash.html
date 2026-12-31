@@ -3,232 +3,956 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Kisan Dost - Welcome</title>
+    <title>Kisan Dost — Smart Farming Companion, Learning Hub & 10-Day Free Demo</title>
     <meta name="theme-color" content="#1B4332">
+    <meta name="description" content="Kisan Dost empowers Pakistani farmers with AI Crop Doctor, bilingual English/Urdu AI Chat, live weather alerts, mandi rates, learning guides, and a 10-day free demo.">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon.svg">
-    
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
     <style>
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --forest: #1B4332;
+            --forest-dark: #102A1F;
+            --emerald: #2D6A4F;
+            --lime: #A3DE5C;
+            --lime-soft: #C2F28C;
+            --mint-bg: #F3F8F3;
+            --cream: #FFFDF7;
+            --gold: #F4B855;
+            --text: #1F2937;
+            --muted: #64748B;
+            --border: #E2EAE3;
         }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #F4F9F4; /* Light green background */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
+            background: var(--mint-bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        body.rtl-mode {
+            direction: rtl;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, 'Poppins', sans-serif;
         }
 
-        .splash-container {
+        /* NAVBAR */
+        .lp-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .lp-nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 24px;
             display: flex;
-            width: 100%;
-            max-width: 1100px;
-            background: #ffffff;
-            padding: 50px;
-            border-radius: 24px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
             align-items: center;
             justify-content: space-between;
-            gap: 40px;
+            gap: 16px;
         }
-
-        .splash-text {
-            width: 50%;
-        }
-
-        .logo-area {
+        .lp-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 30px;
-        }
-
-        
-        .logo-svg {
-            width: 50px;
-            height: 50px;
-        }
-
-        .logo-area h2 {
-            color: #1B4332;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        .splash-text h1 {
-            font-size: 48px;
-            color: #1B4332;
-            line-height: 1.2;
-            margin-bottom: 20px;
-            font-weight: 800;
-        }
-
-        .splash-text p {
-            color: #6B7280;
-            font-size: 16px;
-            line-height: 1.6;
-            margin-bottom: 40px;
-        }
-
-        .splash-buttons {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .btn-primary {
-            background-color: #1B4332;
-            color: white;
-            padding: 14px 28px;
-            border-radius: 8px;
+            gap: 10px;
             text-decoration: none;
-            font-weight: 600;
-            font-size: 16px;
-            transition: 0.3s;
-            border: 2px solid #1B4332;
+            color: var(--forest);
+            font-weight: 800;
+            font-size: 19px;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
         }
-
-        .btn-primary:hover {
-            background-color: #2D6A4F;
-            border-color: #2D6A4F;
-        }
-
-        .btn-secondary {
-            background-color: transparent;
-            color: #2D6A4F;
-            border: 1px solid #cbd5e1;
-            padding: 14px 24px;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s;
+        .lp-brand svg { width: 38px; height: 38px; }
+        .lp-brand small { display: block; font-size: 10px; font-weight: 600; color: var(--emerald); line-height: 1; letter-spacing: 0.8px; }
+        .lp-links {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 24px;
         }
-
-        .btn-secondary:hover {
-            border-color: #2D6A4F;
-            background-color: #F4F9F4;
+        .lp-links a {
+            text-decoration: none;
+            color: #334155;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: 0.2s;
         }
-
-        .splash-image {
-            width: 50%;
+        .lp-links a:hover { color: var(--forest); }
+        .lp-nav-actions {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .lp-lang-btn {
+            background: #EAF3EB;
+            color: var(--forest);
+            border: 1px solid #C9DEC9;
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lp-lang-btn:hover { background: #D7EAD9; }
+        .lp-btn {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            background-color: #F4F9F4;
-            padding: 30px;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: transform 0.18s, box-shadow 0.2s, background 0.2s;
+        }
+        .lp-btn:hover { transform: translateY(-1px); }
+        .lp-btn-primary {
+            background: var(--forest);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.22);
+        }
+        .lp-btn-primary:hover { background: var(--emerald); }
+        .lp-btn-lime {
+            background: var(--lime);
+            color: var(--forest-dark);
+            box-shadow: 0 10px 24px rgba(163, 222, 92, 0.35);
+        }
+        .lp-btn-lime:hover { background: var(--lime-soft); }
+        .lp-btn-outline {
+            background: #fff;
+            color: var(--forest);
+            border: 1.5px solid #CBD5E1;
+        }
+        .lp-btn-outline:hover { border-color: var(--forest); background: var(--mint-bg); }
+        .lp-btn-ghost {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: 1.5px solid rgba(255,255,255,0.3);
+        }
+        .lp-btn-ghost:hover { background: rgba(255,255,255,0.22); }
+
+        /* CONTAINER */
+        .lp-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HERO */
+        .lp-hero {
+            background: radial-gradient(circle at 85% 20%, #2D6A4F 0%, #1B4332 48%, #0F2B1F 100%);
+            color: #fff;
+            padding: 64px 0 72px;
+            position: relative;
+            overflow: hidden;
+        }
+        .lp-hero::after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(163,222,92,0.18), transparent 70%);
+            bottom: -140px;
+            left: -100px;
+            pointer-events: none;
+        }
+        .lp-hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 44px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .lp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(163,222,92,0.16);
+            border: 1px solid rgba(163,222,92,0.45);
+            color: var(--lime-soft);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .lp-hero h1 {
+            font-size: clamp(32px, 4.6vw, 54px);
+            font-weight: 800;
+            line-height: 1.12;
+            margin-bottom: 18px;
+            letter-spacing: -0.6px;
+        }
+        .lp-hero h1 span { color: var(--lime); }
+        .lp-hero p.lead {
+            color: #D1E7D6;
+            font-size: 16px;
+            max-width: 560px;
+            margin-bottom: 28px;
+        }
+        .lp-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .lp-trust-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 12.5px;
+            color: #B7E4C7;
+        }
+        .lp-trust-row span { display: inline-flex; align-items: center; gap: 6px; }
+
+        /* HERO VISUAL CARD */
+        .lp-hero-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.16);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+        }
+        .lp-mock-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #D1E7D6;
+        }
+        .lp-mock-badge {
+            background: var(--lime);
+            color: var(--forest-dark);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+        .lp-mock-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .lp-mock-stat {
+            background: rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .lp-mock-stat small { color: #B7E4C7; font-size: 11px; display: block; }
+        .lp-mock-stat strong { font-size: 20px; color: #fff; }
+        .lp-mock-scan {
+            background: #fff;
+            color: var(--text);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .lp-mock-scan .ico {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #E8F5E9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .lp-mock-scan h4 { font-size: 13.5px; color: var(--forest); }
+        .lp-mock-scan p { font-size: 11.5px; color: var(--muted); }
+
+        /* STATS STRIP */
+        .lp-stats {
+            margin-top: -32px;
+            position: relative;
+            z-index: 5;
+        }
+        .lp-stats-card {
+            background: #fff;
             border-radius: 20px;
-        }
-
-        
-        .illustration-svg {
-            width: 100%;
-            max-width: 380px;
-            height: auto;
-        }
-
-        .image-caption {
-            margin-top: 20px;
-            font-size: 13px;
-            color: #4B5563;
+            padding: 24px 28px;
+            box-shadow: 0 16px 40px rgba(27, 67, 50, 0.08);
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
             text-align: center;
-            font-weight: 500;
         }
+        .lp-stat h3 { font-size: 28px; color: var(--forest); font-weight: 800; line-height: 1.1; }
+        .lp-stat p { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 
-        @media (max-width: 768px) {
-            .splash-container {
-                flex-direction: column;
-                padding: 30px;
-            }
-            .splash-text, .splash-image {
-                width: 100%;
-            }
-            .splash-text h1 {
-                font-size: 36px;
-            }
+        /* SECTIONS */
+        .lp-section { padding: 76px 0; }
+        .lp-section.white { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .lp-head {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 44px;
+        }
+        .lp-eyebrow {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--emerald);
+            background: #E6F4EA;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .lp-head h2 {
+            font-size: clamp(25px, 3.3vw, 38px);
+            font-weight: 800;
+            color: var(--forest);
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+        .lp-head p { color: var(--muted); font-size: 15px; }
+
+        /* FEATURE GRID */
+        .lp-feat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+        .lp-feat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .lp-feat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(27,67,50,0.09);
+            border-color: #B7E4C7;
+        }
+        .lp-feat-ico {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #EAF5EC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 16px;
+        }
+        .lp-feat-card h3 { color: var(--forest); font-size: 17px; margin-bottom: 8px; }
+        .lp-feat-card p { color: var(--muted); font-size: 13.5px; }
+
+        /* LEARNING HUB */
+        .lp-learn-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+        .lp-learn-card {
+            background: var(--mint-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .lp-learn-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 34px rgba(27,67,50,0.1);
+        }
+        .lp-learn-banner {
+            height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            color: #fff;
+        }
+        .lp-learn-banner .emoji { font-size: 46px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.18)); }
+        .lp-learn-tag {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            align-self: flex-start;
+        }
+        .lp-learn-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .lp-learn-body h3 { font-size: 16.5px; color: var(--forest); margin-bottom: 6px; }
+        .lp-learn-body p { font-size: 13px; color: var(--muted); margin-bottom: 16px; flex: 1; }
+        .lp-learn-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #DDE7DF;
+        }
+        .lp-learn-meta span { font-size: 11.5px; color: var(--emerald); font-weight: 600; }
+        .lp-read-btn {
+            background: var(--forest);
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .lp-read-btn:hover { background: var(--emerald); }
+
+        /* HOW IT WORKS */
+        .lp-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .lp-step {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            position: relative;
+        }
+        .lp-step-num {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--lime);
+            color: var(--forest-dark);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .lp-step h3 { font-size: 16.5px; color: var(--forest); margin-bottom: 6px; }
+        .lp-step p { font-size: 13.5px; color: var(--muted); }
+
+        /* 10-DAY FREE DEMO SECTION */
+        .lp-demo-section {
+            background: linear-gradient(135deg, #1B4332 0%, #102A1F 100%);
+            color: #fff;
+            padding: 80px 0;
+        }
+        .lp-demo-grid {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .lp-demo-badge {
+            display: inline-block;
+            background: var(--gold);
+            color: #1F2937;
+            font-weight: 800;
+            font-size: 11.5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+        .lp-demo-info h2 {
+            font-size: clamp(26px, 3.4vw, 38px);
+            font-weight: 800;
+            line-height: 1.18;
+            margin-bottom: 14px;
+        }
+        .lp-demo-info p { color: #D1E7D6; font-size: 14.5px; margin-bottom: 22px; }
+        .lp-perk-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .lp-perk-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: #E8F5E9; }
+        .lp-perk-list span.chk {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--lime); color: var(--forest-dark);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 12px; flex-shrink: 0; margin-top: 2px;
+        }
+        .lp-demo-window-box {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(163,222,92,0.4);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+        .lp-demo-window-box small { color: var(--lime-soft); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+        .lp-demo-window-box strong { display: block; font-size: 16px; margin-top: 4px; color: #fff; }
+
+        .lp-demo-card {
+            background: #fff;
+            color: var(--text);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+        }
+        .lp-demo-card h3 { color: var(--forest); font-size: 20px; margin-bottom: 4px; }
+        .lp-demo-card .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 18px; }
+        .lp-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .lp-field { display: flex; flex-direction: column; gap: 5px; }
+        .lp-field.full { grid-column: 1 / -1; }
+        .lp-field label { font-size: 12px; font-weight: 600; color: #334155; }
+        .lp-field input, .lp-field select, .lp-field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #CBD5E1;
+            font-family: inherit;
+            font-size: 13px;
+            background: #F8FAF8;
+            outline: none;
+            transition: 0.2s;
+        }
+        .lp-field input:focus, .lp-field select:focus, .lp-field textarea:focus {
+            border-color: var(--forest);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(27,67,50,0.1);
+        }
+        .lp-field textarea { min-height: 70px; resize: vertical; }
+        .lp-demo-submit {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px 20px;
+            background: var(--forest);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 14.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lp-demo-submit:hover { background: var(--emerald); }
+        .lp-demo-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+        .lp-demo-result {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #E7F7EC;
+            border: 1px solid #A7F3D0;
+            color: #14532D;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .lp-demo-result.error {
+            background: #FEE2E2;
+            border-color: #FECACA;
+            color: #991B1B;
+        }
+        .lp-demo-result.show { display: block; }
+
+        /* FOOTER */
+        .lp-footer {
+            background: #0B1F17;
+            color: #B7CFC0;
+            padding: 40px 0;
+            font-size: 13px;
+        }
+        .lp-footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .lp-footer a { color: var(--lime-soft); text-decoration: none; margin-left: 16px; font-weight: 500; }
+        .lp-footer a:hover { text-decoration: underline; }
+
+        /* GUIDE MODAL */
+        .lp-modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 35, 25, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+        .lp-modal-bg.open { display: flex; }
+        .lp-modal {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 620px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px;
+            box-shadow: 0 24px 70px rgba(0,0,0,0.35);
+            position: relative;
+        }
+        .lp-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: #F1F5F9;
+            color: #334155;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        body.rtl-mode .lp-modal-close { right: auto; left: 16px; }
+        .lp-modal h2 { color: var(--forest); font-size: 22px; margin-bottom: 6px; padding-right: 36px; }
+        .lp-modal .m-sub { color: var(--emerald); font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
+        .lp-modal p { font-size: 13.5px; color: #374151; margin-bottom: 12px; }
+        .lp-modal ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+        body.rtl-mode .lp-modal ul { padding-left: 0; padding-right: 20px; }
+        .lp-modal li { font-size: 13.5px; color: #1F2937; }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+            .lp-hero-grid, .lp-demo-grid { grid-template-columns: 1fr; }
+            .lp-feat-grid, .lp-learn-grid, .lp-steps { grid-template-columns: repeat(2, 1fr); }
+            .lp-stats-card { grid-template-columns: repeat(2, 1fr); }
+            .lp-links { display: none; }
+        }
+        @media (max-width: 600px) {
+            .lp-nav-inner { padding: 12px 16px; }
+            .lp-wrap { padding: 0 16px; }
+            .lp-hero { padding: 44px 0 60px; }
+            .lp-feat-grid, .lp-learn-grid, .lp-steps, .lp-form-grid { grid-template-columns: 1fr; }
+            .lp-stats-card { grid-template-columns: repeat(2, 1fr); padding: 18px; }
+            .lp-demo-card { padding: 22px 18px; }
+            .lp-nav-actions .lp-btn-outline { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <div class="splash-container">
-        
-        <!-- Left Side: Text & Buttons -->
-        <div class="splash-text">
-            <div class="logo-area">
-                <!-- Logo SVG -->
-                <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <!-- STICKY NAVBAR -->
+    <header class="lp-nav">
+        <div class="lp-nav-inner">
+            <a href="01_splash.html" class="lp-brand">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                     <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#1B6A4D"/>
                     <rect x="47" y="35" width="6" height="40" fill="#FFFFFF"/>
                     <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#A3DE5C"/>
                     <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#C2F28C"/>
                     <path d="M20 65 C35 70 65 70 80 65" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
-                    <path d="M25 80 C40 85 60 85 75 80" stroke="#A3DE5C" stroke-width="6" fill="none" stroke-linecap="round"/>
                 </svg>
-                <h2>KISAN DOST</h2>
-            </div>
-            
-            <h1>Your farm. Your future.<br>Our promise.</h1>
-            <p>A trusted digital companion for Pakistani farmers — protect crops, make smarter sales, and grow with confidence.</p>
-            
-            <div class="splash-buttons">
-                <a href="02_login.html" class="btn-primary">Get started</a>
-                <button class="btn-secondary">Explore platform <span>→</span></button>
+                <span>KISAN DOST<small>Fasal Ka Saathi</small></span>
+            </a>
+
+            <nav class="lp-links">
+                <a href="#features" data-en="Features" data-ur="خصوصیات">Features</a>
+                <a href="#learning" data-en="Learning Hub" data-ur="زرعی رہنمائی">Learning Hub</a>
+                <a href="#how" data-en="How It Works" data-ur="طریقہ کار">How It Works</a>
+                <a href="#demo" data-en="10-Day Free Demo" data-ur="10 دن کا مفت ڈیمو">10-Day Free Demo</a>
+            </nav>
+
+            <div class="lp-nav-actions">
+                <button type="button" id="lpLangToggle" class="lp-lang-btn">اردو / EN</button>
+                <a href="02_login.html" class="lp-btn lp-btn-outline" data-en="Log in" data-ur="لاگ ان">Log in</a>
+                <a href="#demo" class="lp-btn lp-btn-primary" data-en="Book Demo" data-ur="ڈیمو بک کریں">Book Demo</a>
             </div>
         </div>
+    </header>
 
-        <!-- Right Side: Illustration -->
-        <div class="splash-image">
-            <!-- Illustration SVG -->
-            <svg class="illustration-svg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
-                <!-- Background Soil/Hill -->
-                <path d="M 50 220 Q 200 150 350 220 L 350 260 L 50 260 Z" fill="#A3D48D"/>
-                <path d="M 50 220 Q 200 150 350 220" stroke="#1B6A4D" stroke-width="4" fill="none"/>
-                
-                <!-- White curved lines on hill -->
-                <path d="M 70 230 Q 200 170 330 230" stroke="#FFFFFF" stroke-width="4" fill="none"/>
-                <path d="M 90 245 Q 200 190 310 245" stroke="#FFFFFF" stroke-width="4" fill="none"/>
+    <!-- HERO SECTION -->
+    <section class="lp-hero">
+        <div class="lp-wrap lp-hero-grid">
+            <div>
+                <div class="lp-pill" data-en="🚀 AI Farming Platform · Web + Android App" data-ur="🚀 AI زرعی پلیٹ فارم · ویب + موبائل ایپ">🚀 AI Farming Platform · Web + Android App</div>
+                <h1 id="heroTitle">Your farm. Your future. <span>Powered by smart AI.</span></h1>
+                <p class="lead" id="heroLead">Identify any crop, leaf, vegetable or flower from a single photo, chat in Urdu or English, check live weather alerts, sell directly at the mandi — and book a 10-day free guided demo today.</p>
 
-                <!-- Left Small Leaf -->
-                <path d="M 90 200 Q 70 180 100 170 Q 110 190 90 200 Z" fill="#2D6A4F"/>
-                <path d="M 100 170 Q 110 190 90 200" stroke="#1B4332" stroke-width="2" fill="none"/>
+                <div class="lp-cta-row">
+                    <a href="#demo" class="lp-btn lp-btn-lime" data-en="🎁 Book 10-Day Free Demo" data-ur="🎁 10 دن کا مفت ڈیمو بک کریں">🎁 Book 10-Day Free Demo</a>
+                    <a href="02_login.html" class="lp-btn lp-btn-ghost" data-en="Get Started / Login →" data-ur="شروع کریں / لاگ ان →">Get Started / Login →</a>
+                </div>
 
-                <!-- Right Small Leaf -->
-                <path d="M 310 200 Q 330 180 300 170 Q 290 190 310 200 Z" fill="#2D6A4F"/>
-                <path d="M 300 170 Q 290 190 310 200" stroke="#1B4332" stroke-width="2" fill="none"/>
+                <div class="lp-trust-row">
+                    <span data-en="✓ English & اردو Support" data-ur="✓ انگریزی اور اردو سپورٹ">✓ English & اردو Support</span>
+                    <span data-en="✓ Instant AI Photo Scan" data-ur="✓ فوری AI تصویر سکین">✓ Instant AI Photo Scan</span>
+                    <span data-en="✓ Works on Mobile & PC" data-ur="✓ موبائل اور کمپیوٹر دونوں پر">✓ Works on Mobile & PC</span>
+                </div>
+            </div>
 
-                <!-- Sun -->
-                <circle cx="300" cy="90" r="25" fill="#F4B855"/>
+            <div class="lp-hero-card">
+                <div class="lp-mock-top">
+                    <span>📍 Punjab, Pakistan · Live Farm Pulse</span>
+                    <span class="lp-mock-badge">10-Day Trial</span>
+                </div>
+                <div class="lp-mock-grid">
+                    <div class="lp-mock-stat">
+                        <small>AI Crop Doctor</small>
+                        <strong>1,000+ Plants</strong>
+                    </div>
+                    <div class="lp-mock-stat">
+                        <small>Weather Alerts</small>
+                        <strong>Live 7-Day</strong>
+                    </div>
+                    <div class="lp-mock-stat">
+                        <small>Voice & Chat</small>
+                        <strong>EN / اردو</strong>
+                    </div>
+                    <div class="lp-mock-stat">
+                        <small>Mandi & Transport</small>
+                        <strong>Direct Connect</strong>
+                    </div>
+                </div>
+                <div class="lp-mock-scan">
+                    <div class="ico">🌻</div>
+                    <div>
+                        <h4>Sunflower · سورج مکھی (Helianthus annuus)</h4>
+                        <p>Scientific name, world distribution, medicinal uses & care steps — in seconds.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                <!-- Main Plant Stem -->
-                <path d="M 200 220 Q 190 170 200 130" stroke="#1B6A4D" stroke-width="6" fill="none" stroke-linecap="round"/>
-                
-                <!-- Main Plant Left Leaf -->
-                <path d="M 195 160 Q 140 140 140 100 Q 180 100 195 160 Z" fill="#2D6A4F"/>
-                
-                <!-- Main Plant Right Leaf -->
-                <path d="M 205 140 Q 260 120 270 70 Q 210 80 205 140 Z" fill="#A3DE5C"/>
-            </svg>
-            
-            <p class="image-caption">Rooted in local knowledge. Powered by smart tools.</p>
+    <!-- TRUST STATS -->
+    <div class="lp-wrap lp-stats">
+        <div class="lp-stats-card">
+            <div class="lp-stat">
+                <h3>10 Days</h3>
+                <p data-en="Free Guided Demo Access" data-ur="مفت گائیڈڈ ڈیمو رسائی">Free Guided Demo Access</p>
+            </div>
+            <div class="lp-stat">
+                <h3>2 Langs</h3>
+                <p data-en="Full English & اردو Experience" data-ur="مکمل انگریزی اور اردو">Full English & اردو Experience</p>
+            </div>
+            <div class="lp-stat">
+                <h3>7 Tools</h3>
+                <p data-en="All-in-One Farmer Workspace" data-ur="تمام زرعی ٹولز ایک جگہ">All-in-One Farmer Workspace</p>
+            </div>
+            <div class="lp-stat">
+                <h3>Web + APK</h3>
+                <p data-en="Installable Mobile App Ready" data-ur="موبائل ایپ انسٹال کے لیے تیار">Installable Mobile App Ready</p>
+            </div>
         </div>
     </div>
 
+    <!-- FEATURES -->
+    <section class="lp-section" id="features">
+        <div class="lp-wrap">
+            <div class="lp-head">
+                <span class="lp-eyebrow" data-en="PLATFORM FEATURES" data-ur="پلیٹ فارم کی خصوصیات">PLATFORM FEATURES</span>
+                <h2 data-en="Everything a modern farmer needs in one place" data-ur="جدید کسان کے لیے ہر سہولت ایک ہی جگہ">Everything a modern farmer needs in one place</h2>
+                <p data-en="Built for Pakistani agriculture with real-time AI, weather intelligence, and easy mobile access." data-ur="پاکستانی زراعت کے لیے جدید AI، لائیو موسم اور آسان موبائل ایپ کے ساتھ۔">Built for Pakistani agriculture with real-time AI, weather intelligence, and easy mobile access.</p>
+            </div>
+
+            <div class="lp-feat-grid">
+                <div class="lp-feat-card">
+                    <div class="lp-feat-ico">🔬</div>
+                    <h3 data-en="AI Crop & Plant Doctor" data-ur="AI کراپ اور پلانٹ ڈاکٹر">AI Crop & Plant Doctor</h3>
+                    <p data-en="Upload ANY crop, vegetable, random leaf or flower photo to get its name, scientific name, global origin, medicinal uses & care plan." data-ur="کسی بھی فصل، سبزی، پتے یا پھول کی تصویر اپلوڈ کر کے نام، سائنسی نام، ادویاتی فوائد اور دیکھ بھال جانیں۔">Upload ANY crop, vegetable, random leaf or flower photo to get its name, scientific name, global origin, medicinal uses & care plan.</p>
+                </div>
+                <div class="lp-feat-card">
+                    <div class="lp-feat-ico">🤖</div>
+                    <h3 data-en="Multi-Turn AI Chat & Voice" data-ur="AI چیٹ اور وائس اسسٹنٹ">Multi-Turn AI Chat & Voice</h3>
+                    <p data-en="Ask anything by voice or text in Urdu, Roman Urdu, or English and get accurate answers with voice playback and smart links." data-ur="اردو، رومن اردو یا انگریزی میں بول کر یا لکھ کر کچھ بھی پوچھیں اور فوری درست جواب سنیں۔">Ask anything by voice or text in Urdu, Roman Urdu, or English and get accurate answers with voice playback and smart links.</p>
+                </div>
+                <div class="lp-feat-card">
+                    <div class="lp-feat-ico">⛅</div>
+                    <h3 data-en="Live Weather & Field Alerts" data-ur="لائیو موسم اور فیلڈ الرٹس">Live Weather & Field Alerts</h3>
+                    <p data-en="7-day forecast, rain probability, humidity, wind & UV alerts tuned to your district so you spray and irrigate at the right time." data-ur="اپنے ضلع کا 7 دن کا موسم، بارش، ہوا اور نمی جان کر سپرے اور آبپاشی کا صحیح فیصلہ کریں۔">7-day forecast, rain probability, humidity, wind & UV alerts tuned to your district so you spray and irrigate at the right time.</p>
+                </div>
+                <div class="lp-feat-card">
+                    <div class="lp-feat-ico">🏪</div>
+                    <h3 data-en="Mandi & Direct Selling" data-ur="منڈی اور براہِ راست فروخت">Mandi & Direct Selling</h3>
+                    <p data-en="Compare produce prices across districts and publish your harvest listings directly to buyers without losing margin." data-ur="مختلف اضلاع کے منڈی ریٹ دیکھیں اور اپنی فصل براہِ راست خریداروں کو فروخت کریں۔">Compare produce prices across districts and publish your harvest listings directly to buyers without losing margin.</p>
+                </div>
+                <div class="lp-feat-card">
+                    <div class="lp-feat-ico">🚚</div>
+                    <h3 data-en="Transport & Cold Storage" data-ur="ٹرانسپورٹ اور کولڈ اسٹوریج">Transport & Cold Storage</h3>
+                    <p data-en="Book farm-to-market vehicles and warehouse storage online and track approval status live from the Admin Console." data-ur="کھیت سے منڈی تک گاڑی اور گودام کی آن لائن درخواست دیں اور لائیو اسٹیٹس ٹریک کریں۔">Book farm-to-market vehicles and warehouse storage online and track approval status live from the Admin Console.</p>
+                </div>
+                <div class="lp-feat-card">
+                    <div class="lp-feat-ico">🛡️</div>
+                    <h3 data-en="Admin Panel & Case Tracking" data-ur="ایڈمن پینل اور کیس ٹریکنگ">Admin Panel & Case Tracking</h3>
+                    <p data-en="Integrated admin dashboard to manage users, 10-day demo bookings, farmer incident reports, transport requests, and listings." data-ur="صارفین، 10 دن کی ڈیمو بکنگ، شکایات، ٹرانسپورٹ اور منڈی لسٹنگز سنبھالنے کے لیے مکمل ایڈمن پینل۔">Integrated admin dashboard to manage users, 10-day demo bookings, farmer incident reports, transport requests, and listings.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEARNING HUB -->
+    <section class="lp-section white" id="learning">
+        <div class="lp-wrap">
+            <div class="lp-head">
+                <span class="lp-eyebrow" data-en="FARMING LEARNING HUB" data-ur="کسان لرننگ ہب">FARMING LEARNING HUB</span>
+                <h2 data-en="Practical Farming Guides — Learn Smarter, Grow More" data-ur="عملی زرعی گائیڈز — سیکھیں اور پیداوار بڑھائیں">Practical Farming Guides — Learn Smarter, Grow More</h2>
+                <p data-en="Click any guide below to read step-by-step best practices tailored for Pakistan in English & Urdu." data-ur="انگریزی اور اردو میں مرحلہ وار زرعی رہنمائی پڑھنے کے لیے کسی بھی گائیڈ پر کلک کریں۔">Click any guide below to read step-by-step best practices tailored for Pakistan in English & Urdu.</p>
+            </div>
+
+            <div class="lp-learn-grid" id="learningGrid"></div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="lp-section" id="how">
+        <div class="lp-wrap">
+            <div class="lp-head">
+                <span class="lp-eyebrow" data-en="HOW IT WORKS" data-ur="یہ کیسے کام کرتا ہے">HOW IT WORKS</span>
+                <h2 data-en="Go digital on your farm in 3 simple steps" data-ur="صرف 3 آسان مراحل میں اپنے فارم کو ڈیجیٹل بنائیں">Go digital on your farm in 3 simple steps</h2>
+            </div>
+
+            <div class="lp-steps">
+                <div class="lp-step">
+                    <div class="lp-step-num">1</div>
+                    <h3 data-en="Book Your 10-Day Demo or Sign Up" data-ur="10 دن کا ڈیمو بک کریں یا اکاؤنٹ بنائیں">Book Your 10-Day Demo or Sign Up</h3>
+                    <p data-en="Reserve your 10-day free trial below with your preferred start date, or create a free farmer account immediately." data-ur="نیچے فارم سے اپنی پسند کی تاریخ پر 10 دن کا مفت ڈیمو بک کریں یا فوراً مفت اکاؤنٹ بنائیں۔">Reserve your 10-day free trial below with your preferred start date, or create a free farmer account immediately.</p>
+                </div>
+                <div class="lp-step">
+                    <div class="lp-step-num">2</div>
+                    <h3 data-en="Scan Plants & Ask AI Anything" data-ur="پودے سکین کریں اور AI سے پوچھیں">Scan Plants & Ask AI Anything</h3>
+                    <p data-en="Upload leaf/crop photos to diagnose health, read medicinal & global info, and chat in Urdu or English." data-ur="پتوں یا فصلوں کی تصویر اپلوڈ کر کے صحت جانیں اور اردو یا انگریزی میں AI سے سوال کریں۔">Upload leaf/crop photos to diagnose health, read medicinal & global info, and chat in Urdu or English.</p>
+                </div>
+                <div class="lp-step">
+                    <div class="lp-step-num">3</div>
+                    <h3 data-en="Manage Crops, Sell & Scale" data-ur="فصل سنبھالیں، بیچیں اور ترقی کریں">Manage Crops, Sell & Scale</h3>
+                    <p data-en="Track sowing-to-harvest, follow live weather, post produce on Mandi, and book transport from your phone." data-ur="بوائی سے کٹائی تک ریکارڈ رکھیں، موسم دیکھیں اور موبائل سے منڈی اور ٹرانسپورٹ استعمال کریں۔">Track sowing-to-harvest, follow live weather, post produce on Mandi, and book transport from your phone.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10-DAY FREE DEMO BOOKING -->
+    <section class="lp-demo-section" id="demo">
+        <div class="lp-wrap lp-demo-grid">
+            <div class="lp-demo-info">
+                <span class="lp-demo-badge" data-en="🎁 LIMITED FREE TRIAL · 10 DAYS" data-ur="🎁 مفت ٹرائل · پورے 10 دن">🎁 LIMITED FREE TRIAL · 10 DAYS</span>
+                <h2 data-en="Book Your 10-Day Free Kisan Dost Demo" data-ur="اپنا 10 دن کا مفت کسان دوست ڈیمو بک کریں">Book Your 10-Day Free Kisan Dost Demo</h2>
+                <p data-en="Test every single feature with your farm team — AI Crop Doctor, Voice Assistant, Weather Alerts, Mandi & Admin Panel — completely free for 10 days with guided onboarding." data-ur="اپنی فارم ٹیم کے ساتھ تمام فیچرز — AI کراپ ڈاکٹر، وائس چیٹ، موسم، منڈی اور ایڈمن پینل — پورے 10 دن بالکل مفت استعمال کر کے دیکھیں۔">Test every single feature with your farm team — AI Crop Doctor, Voice Assistant, Weather Alerts, Mandi & Admin Panel — completely free for 10 days with guided onboarding.</p>
+
+                <ul class="lp-perk-list">
+                    <li><span class="chk">✓</span><span data-en="Full access to Web + Mobile App for 10 continuous days" data-ur="پورے 10 دن ویب اور موبائل ایپ تک مکمل رسائی">Full access to Web + Mobile App for 10 continuous days</span></li>
+                    <li><span class="chk">✓</span><span data-en="Live walkthrough of Crop Doctor AI & Admin Console" data-ur="کراپ ڈاکٹر AI اور ایڈمن پینل کی لائیو گائیڈ">Live walkthrough of Crop Doctor AI & Admin Console</span></li>
+                    <li><span class="chk">✓</span><span data-en="Urdu & English support for your farmers or students" data-ur="اردو اور انگریزی میں مکمل رہنمائی">Urdu & English support for your farmers or students</span></li>
+                    <li><span class="chk">✓</span><span data-en="No credit card required · Instant Booking Code" data-ur="کسی کارڈ کی ضرورت نہیں · فوری بکنگ کوڈ">No credit card required · Instant Booking Code</span></li>
+                </ul>
+
+                <div class="lp-demo-window-box">
+                    <small data-en="YOUR 10-DAY DEMO WINDOW" data-ur="آپ کا 10 دن کا ڈیمو شیڈول">YOUR 10-DAY DEMO WINDOW</small>
+                    <strong id="demoWindowPreview">Select a start date to preview your 10-day window</strong>
+                </div>
+            </div>
+
+            <div class="lp-demo-card">
+                <h3 data-en="Reserve Your Free 10-Day Demo" data-ur="مفت 10 دن کا ڈیمو ریزرو کریں">Reserve Your Free 10-Day Demo</h3>
+                <p class="sub" data-en="Fill in your details below — takes less than 30 seconds." data-ur="نیچے تفصیلات لکھیں — 30 سیکنڈ سے بھی کم لگیں گے۔">Fill in your details below — takes less than 30 seconds.</p>
+
+                <form id="demoBookingForm">
+                    <div class="lp-form-grid">
+                        <div class="lp-field">
+                            <label data-en="Full Name *" data-ur="پورا نام *">Full Name *</label>
+                            <input type="text" id="demoName" required placeholder="e.g. Ali Raza">
+                        </div>
+                        <div class="lp-field">
+                            <label data-en="Mobile / WhatsApp *" data-ur="موبائل / واٹس ایپ *">Mobile / WhatsApp *</label>
+                            <input type="tel" id="demoMobile" required placeholder="03001234567">
+                        </div>
+                        <div class="lp-field full">
+                            <label data-en="Email Address *" data-ur="ای میل ایڈریس *">Email Address *</label>
+                            <input type="email" id="demoEmail" required placeholder="you@example.com">
+                        </div>
+                        <div class="lp-field">
+                            <label data-en="Province *" data-ur="صوبہ *">Province *</label>
+                            <select id="demoProvince" required>
+                                <option value="">Select Province</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Sindh">Sindh</option>
+                                <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+                                <option value="Balochistan">Balochistan</option>
+                                <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+                                <option value="Azad Kashmir">Azad Kashmir</option>
+                                <option value="Islamabad">Islamabad</option>
+                            </select>
+                        </div>
+                        <div class="lp-field">
+                            <label data-en="District / City *" data-ur="ضلع / شہر *">District / City *</label>
+                            <input type="text" id="demoDistrict" required placeholder="e.g. Lahore / Multan">
+                        </div>
+                        <div class="lp-field">
+                            <label data-en="Farm Size" data-ur="فارم کا رقبہ">Farm Size</label>
+                            <input type="text" id="demoFarmSize" placeholder="e.g. 12 acres / Student Demo">
+                        </div>
+                        <div class="lp-field">
+                            <label data-en="Preferred Start Date *" data-ur="شروع کرنے کی تاریخ *">Preferred Start Date *</label>
+                            <input type="date" id="demoStartDate" required>
+                        </div>
+                        <div class="lp-field full">
+                            <label data-en="What would you like to explore?" data-ur="آپ کیا دیکھنا چاہتے ہیں؟">What would you like to explore?</label>
+                            <select id="demoInterest">
+                                <option value="Full Platform (10-Day Trial)">Full Platform (10-Day Trial)</option>
+                                <option value="AI Crop & Plant Doctor">AI Crop & Plant Doctor</option>
+                                <option value="AI Voice & Chat Assistant">AI Voice & Chat Assistant</option>
+                                <option value="Mandi, Transport & Storage">Mandi, Transport & Storage</option>
+                                <option value="Admin Panel & Multi-Farmer Setup">Admin Panel & Multi-Farmer Setup</option>
+                            </select>
+                        </div>
+                        <div class="lp-field full">
+                            <label data-en="Notes / Main Crops (Optional)" data-ur="اضافی نوٹ / فصلیں (اختیاری)">Notes / Main Crops (Optional)</label>
+                            <textarea id="demoNotes" placeholder="e.g. Wheat, Onion, Cotton — need Urdu demo for 5 farmers"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="lp-demo-submit" id="demoSubmitBtn">🚀 Book My 10-Day Free Demo</button>
+                    <div class="lp-demo-result" id="demoResultBox"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="lp-footer">
+        <div class="lp-wrap lp-footer-inner">
+            <div>
+                <strong style="color:#fff;">KISAN DOST</strong> — Fasal Ka Saathi · Smart Agriculture for Pakistan
+            </div>
+            <div>
+                <a href="#features">Features</a>
+                <a href="#learning">Learning Hub</a>
+                <a href="#demo">10-Day Demo</a>
+                <a href="02_login.html">Login</a>
+                <a href="admin.html">Admin</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LEARNING GUIDE MODAL -->
+    <div class="lp-modal-bg" id="guideModal">
+        <div class="lp-modal" role="dialog" aria-modal="true">
+            <button type="button" class="lp-modal-close" id="guideModalClose" aria-label="Close">×</button>
+            <h2 id="guideModalTitle"></h2>
+            <p class="m-sub" id="guideModalMeta"></p>
+            <p id="guideModalIntro"></p>
+            <ul id="guideModalSteps"></ul>
+            <a href="#demo" class="lp-btn lp-btn-primary" id="guideModalCta">Try in 10-Day Free Demo →</a>
+        </div>
+    </div>
 
 <script src="app.js"></script>
 </body>

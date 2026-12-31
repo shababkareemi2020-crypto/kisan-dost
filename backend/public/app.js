@@ -119,11 +119,14 @@ async function weather() {
 }
 const sky = (c) => (c === 0 ? 'Clear' : c <= 3 ? 'Partly cloudy' : c <= 48 ? 'Fog' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Rain showers' : 'Thunderstorm');
 
-// Inject Admin link + Mobile Bottom Nav on authenticated pages
+// Inject Admin link, Logout buttons (sidebar, top-bar & mobile), and Mobile Bottom Nav on authenticated pages
 function injectNavigation() {
-  if (['01_splash.html', '02_login.html'].includes(page)) return;
+  if (['01_splash.html', '02_login.html', 'index.html'].includes(page)) return;
   const u = user();
   const isAdmin = u.role === 'admin';
+  const doLogout = () => {
+    if (confirm('Kya aap Log out karna chahte hain?')) logout();
+  };
 
   // Add Admin Panel link to sidebar if user is admin and link not already present
   const nav = $('.nav-menu');
@@ -132,6 +135,30 @@ function injectNavigation() {
     a.href = 'admin.html';
     a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg> Admin Panel';
     nav.append(a);
+  }
+
+  // Always show a visible Log out button in the sidebar footer (on every page!)
+  const sidebar = $('.sidebar');
+  if (sidebar && !$('.kd-sidebar-logout', sidebar)) {
+    let footer = $('.sidebar-footer', sidebar);
+    if (!footer) {
+      footer = el('div', 'sidebar-footer');
+      sidebar.append(footer);
+    }
+    const loBtn = el('button', 'kd-sidebar-logout', '🚪 Log out');
+    loBtn.type = 'button';
+    loBtn.onclick = doLogout;
+    footer.append(loBtn);
+  }
+
+  // Also show a compact Log out button in the top bar (works on both desktop & mobile!)
+  const topActions = $('.top-actions');
+  if (topActions && !$('.kd-topbar-logout', topActions)) {
+    const topLo = el('button', 'kd-topbar-logout', '🚪 Log out');
+    topLo.type = 'button';
+    topLo.title = 'Log out of Kisan Dost';
+    topLo.onclick = doLogout;
+    topActions.append(topLo);
   }
 
   // Mobile bottom navigation bar + "More" sheet
@@ -154,6 +181,7 @@ function injectNavigation() {
     moreBtn.append(el('span', 'ico', '☰'), el('span', '', 'More'));
     const sheet = el('div', 'kd-more-sheet');
     const moreItems = [
+      { href: '01_splash.html', label: '🏠 Home & Learning Hub' },
       { href: '06_weather.html', label: '⛅ Weather Alerts' },
       { href: '08_transport.html', label: '🚚 Transport & Storage' },
       { href: '09_report.html', label: '📝 Report & Cases' },
@@ -165,6 +193,10 @@ function injectNavigation() {
       a.href = it.href;
       sheet.append(a);
     });
+    const sheetLogout = el('button', 'kd-sheet-logout', '🚪 Log out');
+    sheetLogout.type = 'button';
+    sheetLogout.onclick = doLogout;
+    sheet.append(sheetLogout);
     moreBtn.onclick = (e) => { e.stopPropagation(); sheet.classList.toggle('open'); };
     document.addEventListener('click', (e) => {
       if (!sheet.contains(e.target) && !moreBtn.contains(e.target)) sheet.classList.remove('open');
@@ -279,6 +311,290 @@ function renderDoctorResult(card, analysis, lang, photoUrl) {
 }
 
 const pages = {
+  '01_splash.html'() {
+    const guides = [
+      {
+        emoji: '🌾',
+        bg: 'linear-gradient(135deg,#2D6A4F,#52B788)',
+        tagEn: 'Rabi Crop Guide', tagUr: 'ربیع فصل گائیڈ',
+        titleEn: 'Wheat (Gandum) — Sowing to Harvest',
+        titleUr: 'گندم — بوائی سے کٹائی تک مکمل گائیڈ',
+        descEn: 'Optimal sowing window, seed rate, first irrigation (Kor) timing, fertilizer splits, and rust prevention.',
+        descUr: 'بوائی کا بہترین وقت، بیج کی مقدار، پہلے پانی کا وقت اور کنگی سے بچاؤ کے طریقے۔',
+        time: '5 min read',
+        stepsEn: [
+          'Sow between late October and November when average temperature is 15–22°C.',
+          'Use 40–50 kg certified disease-free seed per acre for strong germination.',
+          'Apply full Phosphorus (DAP) and half Urea at sowing; give remaining Nitrogen in 2 splits.',
+          'Schedule first irrigation (Kor) 20–25 days after sowing at the crown root initiation stage.',
+          'Check leaves weekly during humid spring days for yellow/brown rust; consult Crop Doctor immediately.'
+        ],
+        stepsUr: [
+          'اکتوبر کے آخر سے نومبر تک جب درجہ حرارت 15 سے 22 ڈگری ہو تب بوائی کریں۔',
+          'فی ایکڑ 40 سے 50 کلو تصدیق شدہ اور صاف بیج استعمال کریں۔',
+          'ڈی اے پی بوائی پر ڈالیں اور یوریا کو 2 سے 3 قسطوں میں دیں۔',
+          'پہلا پانی (کور) بوائی کے 20 سے 25 دن بعد دیں۔',
+          'نمی والے موسم میں زرد/بھوری کنگی کے لیے پتوں کو باقاعدہ چیک کریں اور کراپ ڈاکٹر سے سکین کریں۔'
+        ]
+      },
+      {
+        emoji: '🧅',
+        bg: 'linear-gradient(135deg,#6D28D9,#9333EA)',
+        tagEn: 'Vegetable Guide', tagUr: 'سبزیوں کی گائیڈ',
+        titleEn: 'Onion (Allium cepa) & High-Value Vegetables',
+        titleUr: 'پیاز اور دیگر منافع بخش سبزیاں',
+        descEn: 'Nursery care, spacing, curing before storage, and defending against thrips & purple blotch.',
+        descUr: 'پنیری کی دیکھ بھال، پودوں کا فاصلہ، اسٹوریج اور تھرپس سے بچاؤ۔',
+        time: '4 min read',
+        stepsEn: [
+          'Grow onion in well-drained loamy soil; ideal temperature is 13–24°C.',
+          'Maintain 10–15 cm spacing between plants so bulbs grow uniformly.',
+          'Give light, frequent irrigation — never let soil stay waterlogged.',
+          'Stop watering 10–15 days before harvest to cure bulbs and prevent rotting in storage.',
+          'Monitor undersides of leaves for thrips and purple blotch spots.'
+        ],
+        stepsUr: [
+          'پیاز نکاسی والی زرخیز زمین اور 13 سے 24 ڈگری درجہ حرارت میں بہترین ہوتی ہے۔',
+          'پودوں کے درمیان 10 سے 15 سینٹی میٹر فاصلہ رکھیں۔',
+          'ہلکی اور باقاعدہ آبپاشی کریں، کھیت میں پانی کھڑا نہ ہونے دیں۔',
+          'کٹائی سے 10 سے 15 دن پہلے پانی بند کریں تاکہ پیاز اسٹوریج میں خراب نہ ہو۔',
+          'تھرپس اور پرپل بلاچ کے لیے پتوں کی باقاعدہ نگرانی کریں۔'
+        ]
+      },
+      {
+        emoji: '🌿',
+        bg: 'linear-gradient(135deg,#166534,#65A30D)',
+        tagEn: 'Kharif Crop Guide', tagUr: 'خریف فصل گائیڈ',
+        titleEn: 'Rice (Basmati / Paddy) Best Practices',
+        titleUr: 'چاول / باسمتی دھان کی جدید کاشت',
+        descEn: 'Nursery transplanting timeline, smart water depth management, and bacterial leaf blight control.',
+        descUr: 'پنیری کی منتقلی، پانی کا توازن اور پتہ جھلساؤ سے بچاؤ۔',
+        time: '5 min read',
+        stepsEn: [
+          'Raise nursery in May–June and transplant seedlings at 25–30 days old.',
+          'Keep 2–3 inches of standing water during early vegetative growth.',
+          'Avoid excessive late Urea — it softens leaves and triggers bacterial blight.',
+          'Use balanced Zinc & Potassium to improve grain weight and aroma.',
+          'Drain the field 10–15 days before harvest for uniform ripening.'
+        ],
+        stepsUr: [
+          'مئی۔جون میں پنیری لگائیں اور 25 سے 30 دن پر کھیت میں منتقل کریں۔',
+          'ابتدائی بڑھوتری میں 2 سے 3 انچ پانی کھڑا رکھیں۔',
+          'آخری دنوں میں زیادہ یوریا سے بچیں تاکہ پتہ جھلساؤ نہ ہو۔',
+          'دانے کے وزن اور خوشبو کے لیے متوازن زنک اور پوٹاش استعمال کریں۔',
+          'کٹائی سے 10 سے 15 دن پہلے کھیت کا پانی نکال دیں۔'
+        ]
+      },
+      {
+        emoji: '💧',
+        bg: 'linear-gradient(135deg,#0369A1,#0284C7)',
+        tagEn: 'Water Management', tagUr: 'پانی کی بچت',
+        titleEn: 'Smart Irrigation & Saving Water Costs',
+        titleUr: 'سمارٹ آبپاشی اور پانی کی بچت',
+        descEn: 'When to water using live Weather Alerts, soil moisture checks, and cutting evaporation loss.',
+        descUr: 'لائیو موسم اور مٹی کی نمی کے مطابق صحیح وقت پر آبپاشی۔',
+        time: '3 min read',
+        stepsEn: [
+          'Check soil moisture 3–4 inches deep before turning on the tube well.',
+          'Check Kisan Dost Weather Alerts — delay watering if rain chance is above 40%.',
+          'Irrigate early morning or late evening to cut evaporation loss.',
+          'Avoid over-watering, which causes root rot and washes away expensive Urea.'
+        ],
+        stepsUr: [
+          'ٹیوب ویل چلانے سے پہلے 3 سے 4 انچ گہری مٹی کی نمی چیک کریں۔',
+          'اگر موسم الرٹ میں بارش کا امکان 40٪ سے زیادہ ہو تو پانی مؤخر کریں۔',
+          'صبح سویرے یا شام کے وقت پانی دیں تاکہ ضیاع کم ہو۔',
+          'ضرورت سے زیادہ پانی سے جڑیں گل سکتی ہیں اور کھاد بہہ جاتی ہے۔'
+        ]
+      },
+      {
+        emoji: '🐞',
+        bg: 'linear-gradient(135deg,#B45309,#D97706)',
+        tagEn: 'Crop Protection', tagUr: 'فصل کا تحفظ',
+        titleEn: 'Safe Pest Control & Leaf Disease Detection',
+        titleUr: 'کیڑوں سے محفوظ بچاؤ اور بیماری کی پہچان',
+        descEn: 'Identify leaf spots early with AI Crop Doctor, use Neem/IPM methods, and spray safely.',
+        descUr: 'کراپ ڈاکٹر سے بیماری کی جلد پہچان اور محفوظ سپرے کے اصول۔',
+        time: '4 min read',
+        stepsEn: [
+          'Inspect both the top and bottom sides of leaves twice a week.',
+          'Snap a clear daylight photo and upload it in Crop Doctor for instant analysis.',
+          'Prefer natural/IPM remedies (like Neem extract & pheromone traps) first.',
+          'Always spray in calm early morning/evening weather wearing gloves & mask.'
+        ],
+        stepsUr: [
+          'ہفتے میں دو بار پتوں کے اوپر اور نیچے دونوں طرف معائنہ کریں۔',
+          'صاف روشنی میں تصویر لے کر کراپ ڈاکٹر میں اپلوڈ کریں۔',
+          'پہلے قدرتی/آئی پی ایم طریقے (نیم ایکسٹریکٹ اور پھندے) استعمال کریں۔',
+          'سپرے صرف ٹھنڈے اور کم ہوا والے وقت میں ماسک اور دستانوں کے ساتھ کریں۔'
+        ]
+      },
+      {
+        emoji: '🌱',
+        bg: 'linear-gradient(135deg,#3F6212,#15803D)',
+        tagEn: 'Soil Science', tagUr: 'مٹی کی صحت',
+        titleEn: 'Soil Fertility, Compost & Crop Rotation',
+        titleUr: 'زمین کی زرخیزی اور فصلوں کا ادل بدل',
+        descEn: 'Boost yield naturally by restoring organic matter, testing soil pH, and rotating legumes.',
+        descUr: 'نامیاتی کھاد، مٹی کے ٹیسٹ اور فصلوں کے ادل بدل سے زیادہ پیداوار۔',
+        time: '4 min read',
+        stepsEn: [
+          'Mix well-rotted Farmyard Manure (FYM) or compost before land preparation.',
+          'Rotate cereals (wheat/rice) with pulses/legumes to fix Nitrogen naturally.',
+          'Test soil pH & EC every 2 years at your district agriculture laboratory.',
+          'Use balanced NPK rather than relying on Urea alone.'
+        ],
+        stepsUr: [
+          'زمین کی تیاری میں گلی سڑی گوبر کی کھاد یا کمپوسٹ شامل کریں۔',
+          'گندم اور چاول کے ساتھ دالیں کاشت کریں تاکہ قدرتی نائٹروجن بحال ہو۔',
+          'ہر 2 سال بعد ضلعی زرعی لیب سے مٹی کا پی ایچ ٹیسٹ کروائیں۔',
+          'صرف یوریا کے بجائے متوازن کھاد (این پی کے) استعمال کریں۔'
+        ]
+      }
+    ];
+
+    let lpLang = getLang();
+    const grid = $('#learningGrid');
+    const modal = $('#guideModal');
+    const langBtn = $('#lpLangToggle');
+
+    function openGuide(g) {
+      const isUr = lpLang === 'ur';
+      set('#guideModalTitle', isUr ? g.titleUr : g.titleEn);
+      set('#guideModalMeta', (isUr ? g.tagUr : g.tagEn) + ' · ' + g.time);
+      set('#guideModalIntro', isUr ? g.descUr : g.descEn);
+      const ul = $('#guideModalSteps');
+      ul.replaceChildren(...(isUr ? g.stepsUr : g.stepsEn).map(s => el('li', '', s)));
+      set('#guideModalCta', isUr ? '10 دن کے مفت ڈیمو میں آزمائیں →' : 'Try in 10-Day Free Demo →');
+      modal.classList.add('open');
+    }
+
+    function renderGuides() {
+      const isUr = lpLang === 'ur';
+      grid.replaceChildren(...guides.map(g => {
+        const card = el('article', 'lp-learn-card');
+        const banner = el('div', 'lp-learn-banner');
+        banner.style.background = g.bg;
+        banner.append(el('span', 'lp-learn-tag', isUr ? g.tagUr : g.tagEn), el('span', 'emoji', g.emoji));
+        const body = el('div', 'lp-learn-body');
+        body.append(el('h3', '', isUr ? g.titleUr : g.titleEn), el('p', '', isUr ? g.descUr : g.descEn));
+        const meta = el('div', 'lp-learn-meta');
+        const btn = el('button', 'lp-read-btn', isUr ? 'پڑھیں →' : 'Read Guide →');
+        btn.type = 'button';
+        btn.onclick = () => openGuide(g);
+        meta.append(el('span', '', g.time), btn);
+        body.append(meta);
+        card.append(banner, body);
+        return card;
+      }));
+    }
+
+    function applyLandingLang() {
+      const isUr = lpLang === 'ur';
+      document.body.classList.toggle('rtl-mode', isUr);
+      if (langBtn) langBtn.textContent = isUr ? 'EN / اردو ✓' : 'اردو / EN';
+      $$('[data-en]').forEach(node => {
+        const txt = isUr ? node.dataset.ur : node.dataset.en;
+        if (txt) node.textContent = txt;
+      });
+      const hTitle = $('#heroTitle');
+      if (hTitle) {
+        hTitle.innerHTML = isUr
+          ? 'آپ کا فارم۔ آپ کا مستقبل۔ <span>جدید AI کے ساتھ۔</span>'
+          : 'Your farm. Your future. <span>Powered by smart AI.</span>';
+      }
+      const hLead = $('#heroLead');
+      if (hLead) {
+        hLead.textContent = isUr
+          ? 'ایک تصویر سے کسی بھی فصل، پتے، سبزی یا پھول کی پہچان کریں، اردو یا انگریزی میں AI چیٹ کریں، لائیو موسم دیکھیں اور آج ہی 10 دن کا مفت ڈیمو بک کریں۔'
+          : 'Identify any crop, leaf, vegetable or flower from a single photo, chat in Urdu or English, check live weather alerts, sell directly at the mandi — and book a 10-day free guided demo today.';
+      }
+      renderGuides();
+    }
+
+    if (langBtn) {
+      langBtn.onclick = () => {
+        lpLang = lpLang === 'en' ? 'ur' : 'en';
+        setLang(lpLang);
+        applyLandingLang();
+      };
+    }
+    const closeBtn = $('#guideModalClose');
+    if (closeBtn) closeBtn.onclick = () => modal.classList.remove('open');
+    if (modal) modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+    const cta = $('#guideModalCta');
+    if (cta) cta.onclick = () => modal.classList.remove('open');
+
+    // 10-Day Free Demo live date preview & submission
+    const startInput = $('#demoStartDate');
+    const previewEl = $('#demoWindowPreview');
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (startInput) {
+      startInput.min = todayIso;
+      startInput.value = todayIso;
+      const updateWindow = () => {
+        if (!startInput.value) return;
+        const s = new Date(startInput.value + 'T00:00:00');
+        const e = new Date(s.getTime() + 10 * 86400000);
+        const fmt = (d) => d.toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
+        previewEl.textContent = `${fmt(s)}  →  ${fmt(e)}  (10 Full Days Free)`;
+      };
+      startInput.addEventListener('change', updateWindow);
+      updateWindow();
+    }
+
+    const demoForm = $('#demoBookingForm');
+    const resultBox = $('#demoResultBox');
+    const submitBtn = $('#demoSubmitBtn');
+    if (demoForm) {
+      demoForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        resultBox.className = 'lp-demo-result';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Booking your 10-day demo...';
+        try {
+          const payload = {
+            name: $('#demoName').value.trim(),
+            mobile: $('#demoMobile').value.trim(),
+            email: $('#demoEmail').value.trim(),
+            province: $('#demoProvince').value,
+            district: $('#demoDistrict').value.trim(),
+            farmSize: $('#demoFarmSize').value.trim(),
+            startDate: $('#demoStartDate').value,
+            interest: $('#demoInterest').value,
+            notes: $('#demoNotes').value.trim()
+          };
+          const resp = await fetch('/api/demo/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json().catch(() => ({ message: 'Server error' }));
+          if (!resp.ok || !data.success) throw new Error(data.message || 'Booking failed.');
+          const b = data.booking;
+          resultBox.replaceChildren(
+            el('strong', '', `🎉 Demo Confirmed! Booking Code: ${b.bookingCode}`),
+            document.createElement('br'),
+            el('span', '', `${b.name} · 10-Day Trial: ${b.startDate} → ${b.endDate}`),
+            document.createElement('br'),
+            el('span', '', data.message)
+          );
+          resultBox.className = 'lp-demo-result show';
+          demoForm.reset();
+          if (startInput) { startInput.value = todayIso; startInput.dispatchEvent(new Event('change')); }
+        } catch (err) {
+          resultBox.textContent = '❌ ' + err.message;
+          resultBox.className = 'lp-demo-result error show';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '🚀 Book My 10-Day Free Demo';
+        }
+      });
+    }
+
+    applyLandingLang();
+  },
+
   '02_login.html'() {
     const bad = (id, err, isBad) => {
       const input = $('#' + id), msg = $('#' + err);
@@ -927,6 +1243,7 @@ const pages = {
       const statsGrid = el('div', 'admin-stats-grid');
       [
         ['Registered Users', stats.users],
+        ['10-Day Demos', stats.demos || 0],
         ['Crops Saved', stats.crops],
         ['Doctor Scans', stats.doctor],
         ['Mandi Listings', stats.mandi],
@@ -941,6 +1258,7 @@ const pages = {
       });
 
       const tabDefs = [
+        { id: 'demos', label: '🎁 Demo Bookings' },
         { id: 'users', label: '👥 Users' },
         { id: 'reports', label: '📝 Reports' },
         { id: 'transport', label: '🚚 Transport' },
@@ -957,7 +1275,43 @@ const pages = {
         const hr = el('tr');
         const addHeaders = (cols) => cols.forEach(c => hr.append(el('th', '', c)));
 
-        if (id === 'users') {
+        if (id === 'demos') {
+          const rows = (await api('/admin/demos')).data;
+          addHeaders(['Code', 'Customer', 'Location', 'Interest', '10-Day Window', 'Status', 'Action']);
+          rows.forEach(d => {
+            const tr = el('tr');
+            const sel = el('select', 'admin-select');
+            ['Pending', 'Approved', 'Active', 'Expired', 'Cancelled'].forEach(st => {
+              const o = el('option', '', st); o.value = st; if ((d.status || 'Pending') === st) o.selected = true; sel.append(o);
+            });
+            const save = el('button', 'admin-btn-sm admin-btn-ok', 'Save');
+            save.style.marginLeft = '6px';
+            save.onclick = async () => {
+              const note = prompt('Optional admin note:', d.admin_note || '');
+              await api(`/admin/demos/${d.id}/status`, 'PATCH', { status: sel.value, adminNote: note ?? d.admin_note ?? '' });
+              showTab('demos');
+            };
+            const del = el('button', 'admin-btn-sm admin-btn-danger', '✕');
+            del.style.marginLeft = '6px';
+            del.title = 'Delete booking';
+            del.onclick = async () => { if (confirm(`Booking ${d.booking_code} delete karein?`)) { await api(`/admin/demos/${d.id}`, 'DELETE'); showTab('demos'); } };
+            const aTd = el('td'); aTd.append(sel, save, del);
+            const pillCls = d.status === 'Active' || d.status === 'Approved' ? 'ok' : d.status === 'Cancelled' || d.status === 'Expired' ? 'bad' : 'warn';
+            const sTd = el('td'); sTd.append(el('span', 'status-pill ' + pillCls, d.status || 'Pending'));
+            const sd = String(d.start_date || '').slice(0, 10);
+            const ed = String(d.end_date || '').slice(0, 10);
+            tr.append(
+              el('td', '', d.booking_code || ''),
+              el('td', '', `${d.name}\n${d.mobile}\n${d.email}`),
+              el('td', '', `${d.district}, ${d.province} (${d.farm_size})`),
+              el('td', '', d.interest || ''),
+              el('td', '', `${sd} → ${ed}`),
+              sTd,
+              aTd
+            );
+            tbody.append(tr);
+          });
+        } else if (id === 'users') {
           const rows = (await api('/admin/users')).data;
           addHeaders(['ID', 'Name', 'Email', 'Mobile', 'CNIC', 'Role', 'Action']);
           rows.forEach(u => {
@@ -1068,7 +1422,7 @@ const pages = {
       });
 
       root.replaceChildren(statsGrid, tabsWrap, contentCard);
-      await showTab('users');
+      await showTab('demos');
     } catch (e) {
       const box = el('div', 'admin-guard');
       box.append(
@@ -1086,7 +1440,7 @@ const pages = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!['01_splash.html', '02_login.html', ''].includes(page)) {
+  if (!['01_splash.html', '02_login.html', 'index.html', ''].includes(page)) {
     if (!token()) return logout();
     const initials = (user().name || 'KD').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
     set('.profile-icon', initials);
@@ -1095,7 +1449,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bell = $('.icon-btn');
   if (bell) bell.onclick = () => location.href = '06_weather.html';
   const explore = $('.btn-secondary');
-  if (page !== '02_login.html' && explore) explore.onclick = () => location.href = '02_login.html';
+  if (page !== '02_login.html' && page !== '01_splash.html' && explore) explore.onclick = () => location.href = '02_login.html';
   // Wire global header .lang-switch badges to toggle language
   $$('.lang-switch').forEach(sw => {
     sw.onclick = () => {

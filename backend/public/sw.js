@@ -1,6 +1,7 @@
-const CACHE_NAME = 'kisan-dost-v1.1';
+const CACHE_NAME = 'kisan-dost-v1.3';
 const STATIC_ASSETS = [
   '/',
+  '/index.html',
   '/01_splash.html',
   '/02_login.html',
   '/03_dashboard.html',

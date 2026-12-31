@@ -23,3 +23,24 @@ CREATE TABLE IF NOT EXISTS app_records (
   INDEX idx_resource (resource),
   CONSTRAINT fk_records_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS demo_bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_code VARCHAR(32) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  mobile VARCHAR(25) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  province VARCHAR(60) NOT NULL,
+  district VARCHAR(80) NOT NULL,
+  farm_size VARCHAR(60) NOT NULL,
+  interest VARCHAR(120) NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  notes TEXT,
+  status VARCHAR(24) NOT NULL DEFAULT 'Pending',
+  admin_note TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_demo_status (status),
+  INDEX idx_demo_created (created_at)
+);

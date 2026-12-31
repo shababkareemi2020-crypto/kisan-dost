@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       app_url:
-        description: "Your live HTTPS website URL (e.g. https://kisan-dost.onrender.com)"
+        description: "Live HTTPS URL (e.g. https://kisan-dost.onrender.com) OR type 'standalone' for offline bundled APK"
         required: true
+        default: "standalone"
         type: string
 
 jobs:
@@ -29,14 +30,22 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Configure live website URL
+      - name: Configure app URL (standalone if none provided)
         env:
           APP_URL: ${{ github.event.inputs.app_url }}
         run: |
           node -e "
             const fs = require('fs');
             const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-            cfg.server.url = process.env.APP_URL;
+            const url = (process.env.APP_URL || '').trim();
+            if (!url || /^(standalone|offline|local)$/i.test(url)) {
+              if (cfg.server) delete cfg.server.url;
+              console.log('Building standalone bundled APK (no server URL).');
+            } else {
+              cfg.server = cfg.server || {};
+              cfg.server.url = url;
+              console.log('Building live-URL wrapper APK for:', url);
+            }
             fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
           "
 

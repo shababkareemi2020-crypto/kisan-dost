@@ -45,7 +45,7 @@ async function main() {
   // 1) Check all HTML pages and required assets exist
   const pubDir = path.join(__dirname, 'public');
   const requiredFiles = [
-    '01_splash.html', '02_login.html', '03_dashboard.html', '04_crops.html',
+    'index.html', '01_splash.html', '02_login.html', '03_dashboard.html', '04_crops.html',
     '05_crop_doctor.html', '06_weather.html', '07_mandi.html', '08_transport.html',
     '09_report.html', '10_profile.html', 'admin.html',
     'app.js', 'mobile.css', 'manifest.json', 'sw.js', 'icon.svg'
@@ -58,12 +58,20 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(pubDir, 'manifest.json'), 'utf8'));
   check('manifest.json has name & start_url', Boolean(manifest.name && manifest.start_url && manifest.icons?.length));
 
-  // 3) Check every HTML page links manifest.json and app.js
-  for (const f of requiredFiles.filter(x => x.endsWith('.html'))) {
+  // 3) Check every HTML page links manifest.json and app.js (except pure redirect index.html)
+  for (const f of requiredFiles.filter(x => x.endsWith('.html') && x !== 'index.html')) {
     const html = fs.readFileSync(path.join(pubDir, f), 'utf8');
     check(`${f} links manifest.json`, html.includes('manifest.json'));
     check(`${f} loads app.js`, html.includes('app.js'));
   }
+
+  // 3b) Check Landing / Learning / Demo & Logout features exist
+  const landingHtml = fs.readFileSync(path.join(pubDir, '01_splash.html'), 'utf8');
+  check('01_splash.html includes Learning Hub grid', landingHtml.includes('id="learningGrid"'));
+  check('01_splash.html includes 10-Day Demo form', landingHtml.includes('id="demoBookingForm"') && landingHtml.includes('10-Day'));
+  const appJs = fs.readFileSync(path.join(pubDir, 'app.js'), 'utf8');
+  check('app.js injects global Logout buttons (sidebar, top-bar, mobile)', appJs.includes('kd-sidebar-logout') && appJs.includes('kd-topbar-logout') && appJs.includes('kd-sheet-logout'));
+  check('app.js has Admin Demo Bookings tab', appJs.includes("id: 'demos'") && appJs.includes('/admin/demos'));
 
   // 4) Start server on ephemeral port and verify HTTP routes + auth guards
   const server = app.listen(0);
@@ -82,10 +90,12 @@ async function main() {
     }
 
     // Protected routes must reject missing token with 401
-    for (const ep of ['/api/me', '/api/records/crops', '/api/admin/overview', '/api/admin/users', '/api/doctor/lookup?q=onion']) {
+    for (const ep of ['/api/me', '/api/records/crops', '/api/admin/overview', '/api/admin/users', '/api/admin/demos', '/api/doctor/lookup?q=onion']) {
       const r = await get(port, ep);
       check(`Auth guard GET ${ep} -> 401`, r.status === 401, `got ${r.status}`);
     }
+    const badDemo = await post(port, '/api/demo/book', { name: '' });
+    check('Public POST /api/demo/book validates input -> 400', badDemo.status === 400, `got ${badDemo.status}`);
     const postDoc = await post(port, '/api/doctor/analyze', { query: 'onion' });
     check('Auth guard POST /api/doctor/analyze -> 401', postDoc.status === 401, `got ${postDoc.status}`);
 

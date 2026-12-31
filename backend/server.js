@@ -79,6 +79,28 @@ async function initDb() {
         CONSTRAINT fk_records_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       )
     `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS demo_bookings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        booking_code VARCHAR(32) NOT NULL UNIQUE,
+        name VARCHAR(120) NOT NULL,
+        mobile VARCHAR(25) NOT NULL,
+        email VARCHAR(190) NOT NULL,
+        province VARCHAR(60) NOT NULL,
+        district VARCHAR(80) NOT NULL,
+        farm_size VARCHAR(60) NOT NULL,
+        interest VARCHAR(120) NOT NULL,
+        start_date DATE NOT NULL,
+        end_date DATE NOT NULL,
+        notes TEXT,
+        status VARCHAR(24) NOT NULL DEFAULT 'Pending',
+        admin_note TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_demo_status (status),
+        INDEX idx_demo_created (created_at)
+      )
+    `);
 
     // Seed optional admin account from environment variables
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
@@ -1138,17 +1160,97 @@ app.get('/api/listings', auth, async (req, res) => {
   }
 });
 
+// ================= PUBLIC 10-DAY FREE DEMO BOOKING =================
+function addDaysIso(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  if (Number.isNaN(d.getTime())) return null;
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+app.post('/api/demo/book', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const mobile = String(req.body.mobile || '').replace(/[^\d+]/g, '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const province = String(req.body.province || '').trim();
+    const district = String(req.body.district || '').trim();
+    const farmSize = String(req.body.farmSize || '').trim() || 'Not specified';
+    const interest = String(req.body.interest || '').trim() || 'Full Platform (10-Day Trial)';
+    const notes = String(req.body.notes || '').trim().slice(0, 800);
+    const rawStart = String(req.body.startDate || '').trim();
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const startDate = /^\d{4}-\d{2}-\d{2}$/.test(rawStart) ? rawStart : todayIso;
+    const endDate = addDaysIso(startDate, 10);
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ success: false, message: 'Please apna poora naam likhein.' });
+    }
+    if (mobile.replace(/\D/g, '').length < 10) {
+      return res.status(400).json({ success: false, message: 'Please valid mobile / WhatsApp number likhein (e.g. 03001234567).' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'Please valid email address likhein.' });
+    }
+    if (!province || !district) {
+      return res.status(400).json({ success: false, message: 'Please province aur city/district select ya enter karein.' });
+    }
+    if (!endDate) {
+      return res.status(400).json({ success: false, message: 'Please valid start date select karein.' });
+    }
+
+    const code = 'KD-DEMO-' + String(Date.now()).slice(-6) + String(Math.floor(Math.random() * 90 + 10));
+    const [r] = await pool.execute(
+      `INSERT INTO demo_bookings (booking_code, name, mobile, email, province, district, farm_size, interest, start_date, end_date, notes, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')`,
+      [code, name, mobile, email, province, district, farmSize, interest, startDate, endDate, notes]
+    );
+    res.status(201).json({
+      success: true,
+      message: 'Aapka 10-Day Free Demo book ho gaya hai! Hamari team jald rabta karegi.',
+      booking: {
+        id: r.insertId,
+        bookingCode: code,
+        name,
+        mobile,
+        email,
+        province,
+        district,
+        farmSize,
+        interest,
+        startDate,
+        endDate,
+        durationDays: 10,
+        status: 'Pending'
+      }
+    });
+  } catch (e) {
+    console.error('Demo booking error:', e.message);
+    res.status(500).json({
+      success: false,
+      message: 'Demo booking save nahi ho saki. Database connection check karein.',
+      detail: e.message
+    });
+  }
+});
+
 // ================= ADMIN PANEL API =================
 app.get('/api/admin/overview', auth, adminOnly, async (req, res) => {
   try {
     const [[{ totalUsers }]] = await pool.query('SELECT COUNT(*) totalUsers FROM users');
     const [counts] = await pool.query('SELECT resource, COUNT(*) cnt FROM app_records GROUP BY resource');
+    let totalDemos = 0;
+    try {
+      const [[dRow]] = await pool.query('SELECT COUNT(*) totalDemos FROM demo_bookings');
+      totalDemos = Number(dRow.totalDemos);
+    } catch (e) {}
     const byRes = {};
     counts.forEach(c => { byRes[c.resource] = Number(c.cnt); });
     res.json({
       success: true,
       stats: {
         users: Number(totalUsers),
+        demos: totalDemos,
         crops: byRes.crops || 0,
         doctor: byRes.doctor || 0,
         mandi: byRes.mandi || 0,
@@ -1158,6 +1260,43 @@ app.get('/api/admin/overview', auth, adminOnly, async (req, res) => {
       },
       ai: { geminiConfigured: Boolean(GEMINI_API_KEY), plantNetConfigured: Boolean(PLANTNET_API_KEY) }
     });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+app.get('/api/admin/demos', auth, adminOnly, async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM demo_bookings ORDER BY id DESC LIMIT 200');
+    res.json({ success: true, data: rows });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+app.patch('/api/admin/demos/:id/status', auth, adminOnly, async (req, res) => {
+  try {
+    const allowedStatuses = ['Pending', 'Approved', 'Active', 'Expired', 'Cancelled'];
+    const status = String(req.body.status || '').trim();
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid demo status.' });
+    }
+    const adminNote = req.body.adminNote !== undefined ? String(req.body.adminNote).slice(0, 500) : null;
+    const [r] = adminNote !== null
+      ? await pool.execute('UPDATE demo_bookings SET status=?, admin_note=? WHERE id=?', [status, adminNote, req.params.id])
+      : await pool.execute('UPDATE demo_bookings SET status=? WHERE id=?', [status, req.params.id]);
+    if (!r.affectedRows) return res.status(404).json({ success: false, message: 'Demo booking not found.' });
+    res.json({ success: true, message: 'Demo status updated.' });
+  } catch (e) {
+    res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+app.delete('/api/admin/demos/:id', auth, adminOnly, async (req, res) => {
+  try {
+    const [r] = await pool.execute('DELETE FROM demo_bookings WHERE id=?', [req.params.id]);
+    if (!r.affectedRows) return res.status(404).json({ success: false, message: 'Demo booking not found.' });
+    res.json({ success: true, message: 'Demo booking deleted.' });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }
