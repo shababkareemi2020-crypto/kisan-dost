@@ -260,6 +260,104 @@
   color: #FFFFFF;
 }
 
+/* Global Language Dropdown Pill (MewaStock-inspired) */
+.kd-lang-dropdown {
+  position: relative;
+  display: inline-block;
+  z-index: 60;
+}
+.kd-lang-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1B4332;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: 0.2s;
+}
+.kd-lang-select-btn:hover {
+  background: #F4F9F4;
+  border-color: #1B4332;
+}
+.kd-lang-dropdown.glass .kd-lang-select-btn {
+  background: rgba(16, 36, 26, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.kd-lang-dropdown.glass .kd-lang-select-btn:hover {
+  background: rgba(16, 36, 26, 0.78);
+}
+.kd-lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 165px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 200;
+}
+body.kd-rtl-global .kd-lang-menu {
+  right: auto;
+  left: 0;
+}
+.kd-lang-menu.open {
+  display: flex;
+}
+.kd-lang-menu button {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #1F2937;
+  font-family: 'Poppins', 'Segoe UI', Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.kd-lang-menu button:hover {
+  background: #EAF5EC;
+  color: #1B4332;
+}
+
+/* Global RTL Urdu Layout Polish */
+body.kd-rtl-global {
+  direction: rtl;
+  font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, 'Poppins', sans-serif;
+}
+body.kd-rtl-global .sidebar {
+  left: auto;
+  right: 0;
+}
+body.kd-rtl-global .main-content {
+  margin-left: 0;
+  margin-right: 260px;
+}
+@media (max-width: 768px) {
+  body.kd-rtl-global .main-content {
+    margin-right: 0 !important;
+  }
+}
+
 @media (max-width: 768px) {
   .sidebar {
     display: none !important;

@@ -48,7 +48,7 @@ async function main() {
     'index.html', '01_splash.html', '02_login.html', '03_dashboard.html', '04_crops.html',
     '05_crop_doctor.html', '06_weather.html', '07_mandi.html', '08_transport.html',
     '09_report.html', '10_profile.html', 'admin.html',
-    'app.js', 'mobile.css', 'manifest.json', 'sw.js', 'icon.svg'
+    'i18n.js', 'app.js', 'mobile.css', 'manifest.json', 'sw.js', 'icon.svg'
   ];
   for (const f of requiredFiles) {
     check(`File exists: ${f}`, fs.existsSync(path.join(pubDir, f)));
@@ -72,6 +72,11 @@ async function main() {
   const appJs = fs.readFileSync(path.join(pubDir, 'app.js'), 'utf8');
   check('app.js injects global Logout buttons (sidebar, top-bar, mobile)', appJs.includes('kd-sidebar-logout') && appJs.includes('kd-topbar-logout') && appJs.includes('kd-sheet-logout'));
   check('app.js has Admin Demo Bookings tab', appJs.includes("id: 'demos'") && appJs.includes('/admin/demos'));
+  check('app.js has smart auto-detecting standalone mode', appJs.includes('handleStandaloneApi') && appJs.includes("!ctype.includes('application/json')"));
+  const loginHtml = fs.readFileSync(path.join(pubDir, '02_login.html'), 'utf8');
+  check('02_login.html has compact MewaStock-style hero + language pill + password eye toggle', loginHtml.includes('auth-hero') && loginHtml.includes('loginLangMount') && loginHtml.includes('data-toggle-pass'));
+  const i18nJs = fs.readFileSync(path.join(pubDir, 'i18n.js'), 'utf8');
+  check('i18n.js exports KDI18N translator with English/Urdu dictionary', i18nJs.includes('window.KDI18N') && i18nJs.includes('PHRASE_UR'));
 
   // 4) Start server on ephemeral port and verify HTTP routes + auth guards
   const server = app.listen(0);

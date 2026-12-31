@@ -15,7 +15,288 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 
+// ================= SMART AUTO-DETECTING STANDALONE ENGINE =================
+// On a real Express/MySQL server (localhost:5002 or Render HTTPS), uses real backend APIs.
+// Inside a standalone Android APK (Capacitor without a server URL, or /api returning HTML),
+// seamlessly switches to on-device storage + live Wikipedia/Open-Meteo APIs (NO "Server error"!).
+let kdStandaloneForced = Boolean(
+  (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform() && !location.hostname.includes('.')) ||
+  location.protocol === 'file:' ||
+  location.protocol === 'capacitor:' ||
+  localStorage.getItem('kd_force_standalone') === '1'
+);
+
+function kdRead(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+function kdWrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function kdNextId() { const n = Number(localStorage.getItem('kd_local_next_id') || '20') + 1; localStorage.setItem('kd_local_next_id', String(n)); return n; }
+
+function kdSeedLocal() {
+  if (localStorage.getItem('kd_local_seeded_v2')) return;
+  const nowIso = new Date().toISOString();
+  const nextMonth = new Date(Date.now() + 30 * 86400e3).toISOString().slice(0, 10);
+  const twoMonthsAgo = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
+  kdWrite('kd_local_users', [
+    { id: 1, name: 'Demo Farmer', email: 'demo@kisandost.pk', cnic: '3520212345671', mobile: '03001234567', role: 'farmer', pass: '12345678', created_at: nowIso },
+    { id: 2, name: 'Kisan Dost Admin', email: 'admin@kisandost.pk', cnic: '3520200000001', mobile: '03000000001', role: 'admin', pass: 'admin1234', created_at: nowIso }
+  ]);
+  kdWrite('kd_local_records', [
+    { id: 1, user_id: 1, resource: 'profile', payload: { mobile: '03001234567', province: 'punjab', district: 'lahore', farmSize: '12.5 acres' }, created_at: nowIso },
+    { id: 2, user_id: 1, resource: 'crops', payload: { crop: 'Wheat', field: 'North Field A', area: '5', sowing: twoMonthsAgo, harvest: nextMonth, irrigation: 'Canal' }, created_at: nowIso },
+    { id: 3, user_id: 1, resource: 'crops', payload: { crop: 'Rice', field: 'East Plot B', area: '4', sowing: twoMonthsAgo, harvest: nextMonth, irrigation: 'Tube well' }, created_at: nowIso },
+    { id: 4, user_id: 1, resource: 'mandi', payload: { crop: 'Wheat', quantity: '500', price: '75' }, created_at: nowIso },
+    { id: 5, user_id: 1, resource: 'mandi', payload: { crop: 'Basmati Rice', quantity: '300', price: '185' }, created_at: nowIso }
+  ]);
+  kdWrite('kd_local_demos', []);
+  localStorage.setItem('kd_local_seeded_v2', '1');
+}
+
+function kdPubUser(u) { return { id: u.id, name: u.name, email: u.email, cnic: u.cnic, mobile: u.mobile, role: u.role || 'farmer', created_at: u.created_at }; }
+
+async function kdLiveWikiSummary(lang, q) {
+  const host = lang === 'ur' ? 'ur.wikipedia.org' : 'en.wikipedia.org';
+  try {
+    const s = await (await fetch(`https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`)).json();
+    const title = s?.query?.search?.[0]?.title;
+    if (!title) return null;
+    const r = await fetch(`https://${host}/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/\s+/g, '_'))}`);
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+
+async function kdLocalDoctorLookup(q) {
+  const [en, ur] = await Promise.all([kdLiveWikiSummary('en', q), kdLiveWikiSummary('ur', q)]);
+  if (!en && !ur) throw new Error('Is naam ka pooda/fasal nahi mila. Sahi English naam likhein (e.g. Onion, Rose, Neem, Sunflower).');
+  return {
+    source: 'Live Internet (Wikipedia)',
+    isPlantOrFarming: true,
+    commonNameEn: en?.title || q,
+    commonNameUr: ur?.title || en?.title || q,
+    scientificName: en?.description || '',
+    categoryEn: 'Live Botanical Info',
+    categoryUr: 'لائیو نباتاتی معلومات',
+    summaryEn: en?.extract || 'See Urdu summary or Wikipedia link below.',
+    summaryUr: ur?.extract || en?.extract || 'اردو خلاصہ دستیاب نہیں۔',
+    worldDistributionEn: 'Open Wikipedia link below for complete worldwide native habitat & distribution.',
+    worldDistributionUr: 'عالمی پھیلاؤ کی مکمل تفصیل کے لیے نیچے ویکیپیڈیا لنک کھولیں۔',
+    pakistanDistributionEn: 'Consult local agriculture extension advisory for Pakistan district suitability.',
+    pakistanDistributionUr: 'پاکستان کے مختلف اضلاع میں کاشت کے لیے مقامی زرعی مشورہ چیک کریں۔',
+    medicinalUsesEn: 'Verify with a qualified doctor or botanist before any medicinal use.',
+    medicinalUsesUr: 'ادویاتی استعمال سے پہلے ڈاکٹر یا زرعی ماہر سے تصدیق ضرور کریں۔',
+    careStepsEn: ['Inspect both sides of leaves regularly.', 'Water based on soil moisture and forecast.', 'Check with an agronomist before spraying.'],
+    careStepsUr: ['پتوں کے دونوں طرف باقاعدہ جانچ کریں۔', 'مٹی کی نمی اور موسم کے مطابق پانی دیں۔', 'سپرے سے پہلے زرعی ماہر سے مشورہ کریں۔'],
+    confidence: 'Wikipedia Live',
+    thumbnail: en?.thumbnail?.source || ur?.thumbnail?.source || null,
+    wikipediaEnUrl: en?.content_urls?.desktop?.page || null,
+    wikipediaUrUrl: ur?.content_urls?.desktop?.page || null
+  };
+}
+
+async function kdLocalVoiceAsk(question, lang) {
+  const q = String(question || '').trim();
+  const qLow = q.toLowerCase();
+  const isUr = lang === 'ur' || /[\u0600-\u06FF]/.test(q);
+  if (/(?:\b(?:hi|hello|hey|salam|assalam|aoa)\b|السلام|سلام)/i.test(qLow)) {
+    return { answer: isUr ? 'وعلیکم السلام! میں کسان دوست AI ہوں۔ فصل، موسم، کھاد، بیماری یا پودوں کے بارے میں کچھ بھی پوچھیں!' : 'Wa Alaikum Assalam! Ask me anything about crops, weather, fertilizers, pests, or plants!', source: 'Kisan Dost Assistant' };
+  }
+  if (/weather|mausam|barish|rain|temp|موسم|بارش/i.test(qLow)) {
+    try {
+      const m = qLow.match(/(lahore|karachi|islamabad|multan|faisalabad|peshawar|quetta|rawalpindi|gujranwala|sialkot|hyderabad|sukkur|sargodha|bahawalpur)/);
+      const city = m ? m[1] : 'Lahore';
+      const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&countryCode=PK&name=${encodeURIComponent(city)}`)).json();
+      const loc = g.results?.[0] || { name: 'Lahore', latitude: 31.55, longitude: 74.34 };
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&timezone=auto&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=precipitation_probability_max`)).json();
+      const t = Math.round(w.current.temperature_2m);
+      const rp = w.daily.precipitation_probability_max[1] ?? 0;
+      return {
+        answer: isUr
+          ? `${loc.name} کا لائیو موسم: ابھی ${t}°C، نمی ${w.current.relative_humidity_2m}% اور کل بارش کا امکان ${rp}% ہے۔`
+          : `Live weather in ${loc.name}: ${t}°C, humidity ${w.current.relative_humidity_2m}%, tomorrow's rain chance ${rp}%.`,
+        source: 'Live Weather (Open-Meteo)',
+        action: { label: isUr ? 'موسم الرٹس کھولیں →' : 'Open Weather Alerts →', href: '06_weather.html' }
+      };
+    } catch (e) {}
+  }
+  if (/(?:\b(?:wheat|gandum)\b|گندم)/i.test(q)) return { answer: isUr ? 'گندم ربیع کی فصل ہے (اکتوبر۔نومبر بوائی، اپریل۔مئی کٹائی)۔ پہلا پانی 20 سے 25 دن بعد دیں اور نمی میں کنگی پر نظر رکھیں۔' : 'Wheat (Gandum) is a Rabi crop sown Oct–Nov and harvested Apr–May. Give first irrigation (Kor) after 20–25 days and monitor for rust in humid weather.', source: 'Kisan Dost Guide' };
+  if (/(?:\b(?:onion|piyaz|pyaz)\b|پیاز)/i.test(q)) return { answer: isUr ? 'پیاز (Allium cepa) نکاسی والی زمین اور ہلکی ٹھنڈی آب و ہوا میں بہتر ہوتی ہے۔ کٹائی سے 10 سے 15 دن پہلے پانی بند کر دیں۔' : 'Onion (Allium cepa) prefers well-drained soil and cool-moderate weather (13–24°C). Stop watering 10–15 days before harvest for better curing.', source: 'Kisan Dost Guide' };
+  if (/(?:\b(?:rice|chawal|basmati)\b|چاول|دھان)/i.test(q)) return { answer: isUr ? 'چاول خریف کی فصل ہے (جون۔جولائی منتقلی)۔ ابتدائی بڑھوتری میں 2 سے 3 انچ پانی رکھیں اور آخری دنوں میں زیادہ یوریا سے بچیں۔' : 'Rice is a Kharif crop transplanted June–July. Keep 2–3 inches of water during vegetative growth and avoid late excess Urea.', source: 'Kisan Dost Guide' };
+  if (/(?:\b(?:fertilizer|urea|dap|khad)\b|کھاد|یوریا)/i.test(q)) return { answer: isUr ? 'ڈی اے پی اور پوٹاش بوائی پر ڈالیں جبکہ یوریا 2 سے 3 قسطوں میں دیں۔' : 'Apply DAP & Potash at sowing and split Nitrogen (Urea) into 2–3 doses for best efficiency.', source: 'Kisan Dost Guide' };
+  if (/(?:\b(?:mandi|price|rate|sell)\b|منڈی|ریٹ)/i.test(q)) return { answer: isUr ? 'منڈی کے نرخ دیکھنے اور اپنی فصل بیچنے کے لیے منڈی سیکشن کھولیں۔' : 'Open Mandi & Sell to compare rates and post your produce.', source: 'Kisan Dost', action: { label: isUr ? 'منڈی کھولیں →' : 'Open Mandi →', href: '07_mandi.html' } };
+
+  // Wikipedia live fallback
+  const topic = q.replace(/\b(what is|tell me about|scientific name of|medicinal uses of|uses of|kya hai|in urdu|in english)\b/gi, '').replace(/[?!.,؟]/g, '').trim();
+  if (topic.length >= 2) {
+    const info = await kdLocalDoctorLookup(topic).catch(() => null);
+    if (info) return { answer: `${isUr ? info.commonNameUr : info.commonNameEn}\n${(isUr ? info.summaryUr : info.summaryEn).slice(0, 360)}`, source: info.source, action: info.wikipediaEnUrl ? { label: 'Wikipedia ↗', href: info.wikipediaEnUrl, external: true } : null };
+  }
+  return {
+    answer: isUr ? 'آپ موسم، گندم، چاول، پیاز، کھاد، منڈی یا کسی بھی پودے کا نام پوچھ سکتے ہیں!' : 'Ask me about weather (e.g. "Multan rain?"), wheat, rice, onion, fertilizers, mandi, or any plant name!',
+    source: 'Kisan Dost Offline Assistant'
+  };
+}
+
+function kdShowModeUI() {
+  const badge = $('#appModeBadge');
+  const hint = $('#standaloneDemoHint');
+  if (kdStandaloneForced) {
+    if (badge) { badge.style.display = 'inline-block'; badge.textContent = '📱 Offline App Mode · Instant Login Ready'; }
+    if (hint) hint.classList.add('show');
+  }
+}
+
+async function handleStandaloneApi(url, method = 'GET', body) {
+  kdSeedLocal();
+  const [pathOnly, qs = ''] = String(url).split('?');
+  const params = new URLSearchParams(qs);
+  const users = kdRead('kd_local_users', []);
+  const recs = kdRead('kd_local_records', []);
+  const demos = kdRead('kd_local_demos', []);
+  const curUser = () => { const u = user(); return users.find(x => x.id === u.id) || null; };
+  const requireUser = () => { const u = curUser(); if (!u) throw new Error('Please log in first.'); return u; };
+
+  if (pathOnly === '/health') return { success: true, mode: 'standalone', ai: { geminiConfigured: false, wikiLiveLookup: true } };
+
+  if (pathOnly === '/auth/register' && method === 'POST') {
+    const email = String(body?.email || '').trim().toLowerCase();
+    const mobile = String(body?.mobile || '').replace(/\D/g, '');
+    const cnic = String(body?.cnic || '').replace(/\D/g, '');
+    const name = String(body?.name || '').trim();
+    const pass = String(body?.password || '');
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{13}$/.test(cnic) || !/^\d{11}$/.test(mobile) || pass.length < 8) {
+      throw new Error('Valid name, email, 13-digit CNIC, 11-digit mobile aur min 8-char password zaroori hai.');
+    }
+    if (users.some(u => u.email === email || u.mobile === mobile || u.cnic === cnic)) {
+      throw new Error('Email, CNIC ya mobile pehle se registered hai.');
+    }
+    const newU = { id: kdNextId(), name, email, cnic, mobile, role: 'farmer', pass, created_at: new Date().toISOString() };
+    users.push(newU); kdWrite('kd_local_users', users);
+    return { success: true, message: 'Account ban gaya! Ab Log in karein.', userId: newU.id };
+  }
+
+  if (pathOnly === '/auth/login' && method === 'POST') {
+    const id = String(body?.loginId || '').trim().toLowerCase();
+    const pass = String(body?.password || '');
+    const found = users.find(u => (u.email.toLowerCase() === id || u.mobile === id) && u.pass === pass);
+    if (!found) throw new Error('Invalid login details. Demo: demo@kisandost.pk / 12345678');
+    return { success: true, token: 'local_tok_' + found.id, user: kdPubUser(found) };
+  }
+
+  if (pathOnly === '/me' && method === 'GET') { return { success: true, user: kdPubUser(requireUser()) }; }
+  if (pathOnly === '/me' && method === 'PUT') {
+    const u = requireUser();
+    const mobile = String(body?.mobile || '').replace(/\D/g, '');
+    if (!/^\d{11}$/.test(mobile)) throw new Error('Mobile number 11 digits ka hona chahiye.');
+    u.mobile = mobile; kdWrite('kd_local_users', users);
+    return { success: true };
+  }
+
+  if (pathOnly === '/demo/book' && method === 'POST') {
+    const startDate = body?.startDate || new Date().toISOString().slice(0, 10);
+    const endDate = new Date(new Date(startDate + 'T00:00:00').getTime() + 10 * 86400e3).toISOString().slice(0, 10);
+    const code = 'KD-DEMO-' + String(Date.now()).slice(-6);
+    const booking = {
+      id: kdNextId(), booking_code: code, bookingCode: code,
+      name: body?.name || '', mobile: body?.mobile || '', email: body?.email || '',
+      province: body?.province || '', district: body?.district || '', farm_size: body?.farmSize || 'N/A',
+      interest: body?.interest || 'Full Platform (10-Day Trial)', start_date: startDate, end_date: endDate,
+      startDate, endDate, notes: body?.notes || '', status: 'Pending', created_at: new Date().toISOString()
+    };
+    demos.unshift(booking); kdWrite('kd_local_demos', demos);
+    return { success: true, message: '10-Day Demo locally save ho gaya! Live server connect hone par admin ko sync hoga.', booking };
+  }
+
+  if (pathOnly === '/listings') {
+    const u = requireUser();
+    const data = recs.filter(r => r.resource === 'mandi').sort((a, b) => b.id - a.id).map(r => {
+      const owner = users.find(x => x.id === r.user_id);
+      const prof = recs.find(p => p.resource === 'profile' && p.user_id === r.user_id);
+      return { ...r.payload, id: r.id, isMine: r.user_id === u.id, seller: owner?.name || 'Farmer', mobile: owner?.mobile || '', district: prof?.payload?.district || 'Pakistan', created_at: r.created_at };
+    });
+    return { success: true, data };
+  }
+
+  if (pathOnly === '/doctor/lookup') {
+    requireUser();
+    const analysis = await kdLocalDoctorLookup(params.get('q') || '');
+    return { success: true, analysis };
+  }
+
+  if (pathOnly === '/doctor/analyze' && method === 'POST') {
+    requireUser();
+    if (body?.query) return { success: true, analysis: await kdLocalDoctorLookup(body.query) };
+    return {
+      success: true,
+      requiresApiKey: true,
+      messageEn: 'Standalone APK mode: Image AI recognition needs the live Render server with GEMINI_API_KEY. Right now, type any plant name above (Onion, Sunflower, Neem, Rose) for live Wikipedia info!',
+      messageUr: 'آف لائن ایپ موڈ: تصویر سے AI پہچان کے لیے لائیو سرور (GEMINI_API_KEY کے ساتھ) درکار ہے۔ ابھی اوپر نام لکھ کر براہِ راست انٹرنیٹ سے مکمل معلومات حاصل کریں!'
+    };
+  }
+
+  if (pathOnly === '/voice/ask' && method === 'POST') {
+    requireUser();
+    return { success: true, ...(await kdLocalVoiceAsk(body?.question, body?.lang)) };
+  }
+
+  if (pathOnly === '/voice/transcribe') {
+    return { success: false, message: 'Voice backup transcription needs live server with GEMINI_API_KEY. Please type your question in chat!' };
+  }
+
+  const recMatch = pathOnly.match(/^\/records\/([^/]+)(?:\/(\d+))?$/);
+  if (recMatch) {
+    const u = requireUser();
+    const res = recMatch[1], id = recMatch[2] ? Number(recMatch[2]) : null;
+    if (method === 'GET') {
+      const data = recs.filter(r => r.user_id === u.id && r.resource === res).sort((a, b) => b.id - a.id).map(r => ({ id: r.id, ...r.payload, created_at: r.created_at }));
+      return { success: true, data };
+    }
+    if (method === 'POST') {
+      const payload = { ...body };
+      if (['reports', 'transport', 'storage'].includes(res) && !payload.status) payload.status = 'Pending';
+      const item = { id: kdNextId(), user_id: u.id, resource: res, payload, created_at: new Date().toISOString() };
+      recs.push(item); kdWrite('kd_local_records', recs);
+      return { success: true, id: item.id };
+    }
+    if (method === 'PUT' && id) {
+      const idx = recs.findIndex(r => r.id === id && r.user_id === u.id && r.resource === res);
+      if (idx >= 0) { recs[idx].payload = { ...body }; kdWrite('kd_local_records', recs); }
+      return { success: true };
+    }
+    if (method === 'DELETE' && id) {
+      kdWrite('kd_local_records', recs.filter(r => !(r.id === id && r.user_id === u.id && r.resource === res)));
+      return { success: true };
+    }
+  }
+
+  // Admin endpoints in standalone mode
+  if (pathOnly.startsWith('/admin/')) {
+    const u = requireUser();
+    if (u.role !== 'admin') throw new Error('Admin access required. Login with admin@kisandost.pk / admin1234');
+    if (pathOnly === '/admin/overview') {
+      const cnt = (name) => recs.filter(r => r.resource === name).length;
+      return { success: true, stats: { users: users.length, demos: demos.length, crops: cnt('crops'), doctor: cnt('doctor'), mandi: cnt('mandi'), transport: cnt('transport'), storage: cnt('storage'), reports: cnt('reports') }, ai: { geminiConfigured: false } };
+    }
+    if (pathOnly === '/admin/demos') return { success: true, data: demos };
+    const dm = pathOnly.match(/^\/admin\/demos\/(\d+)(?:\/status)?$/);
+    if (dm) {
+      const id = Number(dm[1]);
+      if (method === 'PATCH') { const d = demos.find(x => x.id === id); if (d) { d.status = body.status; d.admin_note = body.adminNote || ''; kdWrite('kd_local_demos', demos); } return { success: true }; }
+      if (method === 'DELETE') { kdWrite('kd_local_demos', demos.filter(x => x.id !== id)); return { success: true }; }
+    }
+    if (pathOnly === '/admin/users') return { success: true, data: users.map(kdPubUser) };
+    const um = pathOnly.match(/^\/admin\/users\/(\d+)\/role$/);
+    if (um) { const tu = users.find(x => x.id === Number(um[1])); if (tu) { tu.role = body.role; kdWrite('kd_local_users', users); } return { success: true }; }
+    const arm = pathOnly.match(/^\/admin\/records\/([^/]+)(?:\/(\d+)(?:\/status)?)?$/);
+    if (arm) {
+      const res = arm[1], id = arm[2] ? Number(arm[2]) : null;
+      if (method === 'GET') return { success: true, data: recs.filter(r => r.resource === res).map(r => { const ow = users.find(x => x.id === r.user_id); return { id: r.id, user_name: ow?.name || '', user_mobile: ow?.mobile || '', ...r.payload, created_at: r.created_at }; }) };
+      if (method === 'PATCH' && id) { const r = recs.find(x => x.id === id); if (r) { r.payload.status = body.status; r.payload.adminNote = body.adminNote || ''; kdWrite('kd_local_records', recs); } return { success: true }; }
+      if (method === 'DELETE' && id) { kdWrite('kd_local_records', recs.filter(x => x.id !== id)); return { success: true }; }
+    }
+  }
+  return { success: true, data: [] };
+}
+
 async function api(url, method = 'GET', body) {
+  if (kdStandaloneForced) return await handleStandaloneApi(url, method, body);
   const opts = {
     method,
     headers: {
@@ -24,7 +305,19 @@ async function api(url, method = 'GET', body) {
     }
   };
   if (body !== undefined) opts.body = JSON.stringify(body);
-  const r = await fetch('/api' + url, opts);
+  let r;
+  try {
+    r = await fetch('/api' + url, opts);
+  } catch (netErr) {
+    kdStandaloneForced = true; kdShowModeUI();
+    return await handleStandaloneApi(url, method, body);
+  }
+  const ctype = (r.headers.get('content-type') || '').toLowerCase();
+  if (!ctype.includes('application/json')) {
+    // Capacitor/static host returned index.html instead of JSON -> auto-enable standalone mode!
+    kdStandaloneForced = true; kdShowModeUI();
+    return await handleStandaloneApi(url, method, body);
+  }
   const d = await r.json().catch(() => ({ message: 'Server error' }));
   if (r.status === 401 && page !== '02_login.html' && page !== '01_splash.html') logout();
   if (!r.ok) throw new Error(d.message || 'Request failed');
@@ -151,14 +444,23 @@ function injectNavigation() {
     footer.append(loBtn);
   }
 
-  // Also show a compact Log out button in the top bar (works on both desktop & mobile!)
+  // Also show a global 🌐 English / اردو dropdown + compact Log out button in the top bar
   const topActions = $('.top-actions');
-  if (topActions && !$('.kd-topbar-logout', topActions)) {
-    const topLo = el('button', 'kd-topbar-logout', '🚪 Log out');
-    topLo.type = 'button';
-    topLo.title = 'Log out of Kisan Dost';
-    topLo.onclick = doLogout;
-    topActions.append(topLo);
+  if (topActions) {
+    if (window.KDI18N && !$('.kd-lang-dropdown', topActions) && !$('.doc-lang-tabs', topActions)) {
+      // Replace static non-interactive .lang-switch badge with real dropdown
+      const staticSw = $('.lang-switch', topActions);
+      const dd = window.KDI18N.createDropdown('light');
+      if (staticSw) staticSw.replaceWith(dd);
+      else topActions.prepend(dd);
+    }
+    if (!$('.kd-topbar-logout', topActions)) {
+      const topLo = el('button', 'kd-topbar-logout', '🚪 Log out');
+      topLo.type = 'button';
+      topLo.title = 'Log out of Kisan Dost';
+      topLo.onclick = doLogout;
+      topActions.append(topLo);
+    }
   }
 
   // Mobile bottom navigation bar + "More" sheet
@@ -564,13 +866,7 @@ const pages = {
             interest: $('#demoInterest').value,
             notes: $('#demoNotes').value.trim()
           };
-          const resp = await fetch('/api/demo/book', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          const data = await resp.json().catch(() => ({ message: 'Server error' }));
-          if (!resp.ok || !data.success) throw new Error(data.message || 'Booking failed.');
+          const data = await api('/demo/book', 'POST', payload);
           const b = data.booking;
           resultBox.replaceChildren(
             el('strong', '', `🎉 Demo Confirmed! Booking Code: ${b.bookingCode}`),
@@ -596,6 +892,17 @@ const pages = {
   },
 
   '02_login.html'() {
+    // Mount floating glass 🌐 English / اردو dropdown on top-right of Login hero banner
+    const mount = $('#loginLangMount');
+    if (mount && window.KDI18N && !$('.kd-lang-dropdown', mount)) {
+      mount.append(window.KDI18N.createDropdown('glass'));
+    }
+    kdShowModeUI();
+    window.addEventListener('kd:langchange', () => {
+      if (typeof switchTab === 'function') {
+        switchTab($('#register-form')?.classList.contains('active-form') ? 'register' : 'login');
+      }
+    });
     const bad = (id, err, isBad) => {
       const input = $('#' + id), msg = $('#' + err);
       if (input) input.classList.toggle('input-error', isBad);
@@ -716,8 +1023,9 @@ const pages = {
       if (currentAnalysis) renderDoctorResult(card, currentAnalysis, currentLang, currentPhoto);
     }
 
-    if (btnEn) btnEn.onclick = () => { currentLang = 'en'; setLang('en'); syncLangUI(); };
-    if (btnUr) btnUr.onclick = () => { currentLang = 'ur'; setLang('ur'); syncLangUI(); };
+    if (btnEn) btnEn.onclick = () => { currentLang = 'en'; setLang('en'); window.KDI18N?.apply('en'); syncLangUI(); };
+    if (btnUr) btnUr.onclick = () => { currentLang = 'ur'; setLang('ur'); window.KDI18N?.apply('ur'); syncLangUI(); };
+    window.addEventListener('kd:langchange', (ev) => { currentLang = ev.detail.lang; syncLangUI(); });
 
     async function loadHistory() {
       try {
@@ -1002,8 +1310,15 @@ const pages = {
     bEn.type = bUr.type = 'button';
     let voiceLang = getLang() === 'ur' ? 'ur-PK' : 'en-PK';
     let speakEnabled = true;
-    bEn.onclick = () => { voiceLang = 'en-PK'; setLang('en'); bEn.classList.add('active'); bUr.classList.remove('active'); syncLangTags(); };
-    bUr.onclick = () => { voiceLang = 'ur-PK'; setLang('ur'); bUr.classList.add('active'); bEn.classList.remove('active'); syncLangTags(); };
+    bEn.onclick = () => { voiceLang = 'en-PK'; setLang('en'); window.KDI18N?.apply('en'); bEn.classList.add('active'); bUr.classList.remove('active'); syncLangTags(); };
+    bUr.onclick = () => { voiceLang = 'ur-PK'; setLang('ur'); window.KDI18N?.apply('ur'); bUr.classList.add('active'); bEn.classList.remove('active'); syncLangTags(); };
+    window.addEventListener('kd:langchange', (ev) => {
+      const isUr = ev.detail.lang === 'ur';
+      voiceLang = isUr ? 'ur-PK' : 'en-PK';
+      bEn.classList.toggle('active', !isUr);
+      bUr.classList.toggle('active', isUr);
+      syncLangTags();
+    });
     vLangRow.append(bEn, bUr);
     micBtn.before(vLangRow);
 

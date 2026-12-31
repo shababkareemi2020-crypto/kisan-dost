@@ -3,117 +3,427 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Kisan Dost - Login & Register</title>
+    <title>Kisan Dost — Login & Create Account</title>
     <meta name="theme-color" content="#1B4332">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon.svg">
-    
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link rel="stylesheet" href="mobile.css">
     <style>
-        /* CSS SAME AS BEFORE */
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background-color: #F4F9F4; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        .login-container { display: flex; width: 100%; max-width: 1100px; height: 720px; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); }
-        
-        .login-left { width: 45%; background-color: #194D33; padding: 40px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-        .left-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; z-index: 2; }
-        .left-logo h2 { color: #ffffff; font-size: 14px; font-weight: 600; letter-spacing: 1px; }
-        .login-left-text h1 { color: #ffffff; font-size: 34px; font-weight: 700; line-height: 1.2; margin-bottom: 15px; z-index: 2; }
-        .login-left-text p { color: #A3B18A; font-size: 13px; line-height: 1.6; z-index: 2; }
-        .illustration-box { flex-grow: 1; display: flex; justify-content: center; align-items: center; margin-top: 20px; z-index: 1; }
-        .illustration-box svg { width: 100%; max-width: 280px; height: auto; display: block; }
-        .bottom-caption { color: #6B7280; font-size: 11px; margin-top: 20px; z-index: 2; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #F4F8F5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-shell {
+            width: 100%;
+            max-width: 1020px;
+            min-height: 640px;
+            display: grid;
+            grid-template-columns: 0.92fr 1.08fr;
+            background: #fff;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(27, 67, 50, 0.12);
+            margin: 20px;
+        }
 
-        .login-right { width: 55%; padding: 30px 70px; display: flex; flex-direction: column; justify-content: center; background-color: #F8FAF8; overflow-y: auto; }
-        .form-header-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-        .form-header-logo h3 { color: #194D33; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
-        .login-right h2 { color: #194D33; font-size: 26px; font-weight: 700; margin-bottom: 5px; }
-        .login-right p.subtitle { color: #6B7280; font-size: 13px; margin-bottom: 20px; }
+        /* HERO BANNER (MewaStock-inspired compact header on mobile) */
+        .auth-hero {
+            position: relative;
+            background: linear-gradient(155deg, #1B4332 0%, #2D6A4F 65%, #163A2B 100%);
+            color: #fff;
+            padding: 28px 30px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        .auth-hero::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            bottom: -70px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(163, 222, 92, 0.28), transparent 70%);
+            pointer-events: none;
+        }
+        .hero-art {
+            position: absolute;
+            right: 14px;
+            bottom: 10px;
+            width: 150px;
+            opacity: 0.26;
+            pointer-events: none;
+        }
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .hero-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .hero-logo-tile {
+            width: 44px;
+            height: 44px;
+            background: #fff;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
+        }
+        .hero-logo-tile svg { width: 32px; height: 32px; }
+        .hero-brand h2 {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            line-height: 1.1;
+        }
+        .hero-copy {
+            position: relative;
+            z-index: 2;
+            margin-top: 26px;
+        }
+        .hero-tagline {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.3px;
+        }
+        .hero-tagline em {
+            color: #F4D37E;
+            font-style: italic;
+            font-weight: 600;
+        }
+        .hero-sub {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #C8E6D2;
+            max-width: 340px;
+            line-height: 1.55;
+        }
+        .hero-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-pill {
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #EAF7EE;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
 
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { padding: 8px 20px; border-radius: 6px; border: 1px solid #E5E7EB; background: #ffffff; color: #4B5563; font-size: 13px; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.3s; }
-        .tab-btn.active { background-color: #E5EAE7; color: #194D33; border-color: #D1D5DB; font-weight: 600; }
-
+        /* WHITE FORM CARD (clean rounded-top sheet on mobile) */
+        .auth-body {
+            background: #fff;
+            padding: 34px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        .auth-head-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .auth-body h1 {
+            color: #103A29;
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.18;
+        }
+        .auth-subtitle {
+            color: #64748B;
+            font-size: 13.5px;
+            margin-bottom: 20px;
+        }
+        .mode-chip {
+            display: inline-block;
+            background: #EEF6F0;
+            color: #1B4332;
+            border: 1px solid #C8E2CE;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
         .form-container { display: none; }
         .form-container.active-form { display: block; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 12px; color: #374151; font-weight: 600; margin-bottom: 5px; }
-        .form-control { width: 100%; padding: 10px 15px; border: 1px solid #E5E7EB; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; transition: 0.3s; background-color: #ffffff; }
-        .form-control:focus { border-color: #194D33; box-shadow: 0 0 0 2px rgba(25, 77, 51, 0.1); }
-        .forgot-pass { display: block; text-align: right; font-size: 11px; color: #194D33; text-decoration: none; margin-top: 5px; margin-bottom: 15px; font-weight: 500; }
-        .btn-login { width: 100%; padding: 12px; background-color: #194D33; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.3s; margin-bottom: 15px; margin-top: 10px; }
-        .btn-login:hover { background-color: #123824; }
-        .terms-text { font-size: 10px; color: #9CA3AF; line-height: 1.8; }
-        .terms-text a { color: #194D33; text-decoration: none; font-weight: 600; cursor: pointer; }
 
-        .error-msg { color: #DC2626; font-size: 10px; margin-top: 4px; display: none; font-weight: 500; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #1F2937;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-ico {
+            position: absolute;
+            left: 14px;
+            color: #6B7280;
+            font-size: 15px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+        body.kd-rtl-global .input-ico { left: auto; right: 14px; }
+        .form-control {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px 0 42px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 13px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #111827;
+            background: #fff;
+            outline: none;
+            transition: 0.2s;
+        }
+        body.kd-rtl-global .form-control { padding: 0 42px 0 14px; }
+        .form-control.has-eye { padding-right: 44px; }
+        body.kd-rtl-global .form-control.has-eye { padding-right: 42px; padding-left: 44px; }
+        .form-control:focus {
+            border-color: #1B4332;
+            box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.12);
+        }
+        .eye-btn {
+            position: absolute;
+            right: 12px;
+            background: transparent;
+            border: none;
+            color: #64748B;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        body.kd-rtl-global .eye-btn { right: auto; left: 12px; }
+
+        .forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: -2px 0 16px;
+        }
+        .forgot-pass {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #1B4332;
+            text-decoration: none;
+        }
+        .forgot-pass:hover { text-decoration: underline; }
+
+        .btn-primary-auth {
+            width: 100%;
+            height: 50px;
+            background: #1B4332;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 22px rgba(27, 67, 50, 0.22);
+            transition: 0.2s;
+        }
+        .btn-primary-auth:hover { background: #2D6A4F; }
+        .btn-primary-auth:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .btn-secondary-auth {
+            width: 100%;
+            height: 48px;
+            margin-top: 12px;
+            background: #fff;
+            color: #1B4332;
+            border: 1.5px solid #D1DDD4;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-secondary-auth:hover { background: #F4F9F4; border-color: #1B4332; }
+
+        .auth-footer-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+            font-size: 12px;
+            color: #64748B;
+        }
+        .auth-footer-links a {
+            color: #1B4332;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer-links a:hover { text-decoration: underline; }
+
+        .demo-hint {
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #F4F9F4;
+            border: 1px dashed #B7D8C0;
+            font-size: 11.5px;
+            color: #1B4332;
+            text-align: center;
+            display: none;
+        }
+        .demo-hint.show { display: block; }
+
+        .reg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .reg-grid .full { grid-column: 1 / -1; }
+
+        .error-msg { color: #DC2626; font-size: 11px; margin-top: 4px; display: none; font-weight: 500; }
         .form-control.input-error { border-color: #DC2626; background-color: #FEF2F2; }
 
-        @media (max-width: 850px) {
-            .login-container { flex-direction: column; height: auto; }
-            .login-left, .login-right { width: 100%; }
-            .login-right { padding: 40px 30px; }
+        /* Hide the old tab bar if JS queries .tab-btn — keep clean buttons */
+        .tabs-hidden { display: none; }
+
+        /* MOBILE: Exact compact MewaStock-style layout — ZERO scrolling on login! */
+        @media (max-width: 780px) {
+            body {
+                align-items: stretch;
+                background: #1B4332;
+            }
+            .auth-shell {
+                margin: 0;
+                min-height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+                display: flex;
+                flex-direction: column;
+                background: #fff;
+            }
+            .auth-hero {
+                padding: 20px 20px 44px;
+                min-height: 185px;
+                justify-content: flex-start;
+                flex-shrink: 0;
+            }
+            .hero-copy { margin-top: 22px; }
+            .hero-tagline { font-size: 22px; }
+            .hero-sub, .hero-badge-row { display: none; }
+            .hero-art { width: 120px; right: 6px; bottom: 18px; opacity: 0.22; }
+            .auth-body {
+                flex: 1;
+                justify-content: flex-start;
+                border-radius: 26px 26px 0 0;
+                margin-top: -26px;
+                position: relative;
+                z-index: 3;
+                padding: 26px 22px 28px;
+                box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+            }
+            .auth-body h1 { font-size: 26px; }
+            .auth-subtitle { margin-bottom: 18px; }
+            .reg-grid { grid-template-columns: 1fr; gap: 0; }
         }
     </style>
 </head>
 <body>
 
-    <div class="login-container">
-        
-        <!-- LEFT SIDE -->
-        <div class="login-left">
-            <div class="left-logo">
-                <svg width="25" height="25" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#A3DE5C"/>
-                    <rect x="47" y="35" width="6" height="40" fill="#194D33"/>
-                    <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#194D33"/>
-                    <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#2D6A4F"/>
-                    <path d="M20 65 C35 70 65 70 80 65" stroke="#194D33" stroke-width="6" fill="none" stroke-linecap="round"/>
-                </svg>
-                <h2>KISAN DOST</h2>
+    <div class="auth-shell">
+        <!-- COMPACT HERO HEADER -->
+        <section class="auth-hero">
+            <div class="hero-top">
+                <a href="01_splash.html" class="hero-brand">
+                    <span class="hero-logo-tile">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 0 C20 0 0 20 0 50 C0 80 20 100 50 100 C80 100 100 80 100 50 C100 20 80 0 50 0 Z" fill="#1B6A4D"/>
+                            <rect x="47" y="34" width="6" height="42" fill="#FFFFFF"/>
+                            <path d="M47 45 C35 45 25 35 25 25 C35 25 45 35 47 45 Z" fill="#A3DE5C"/>
+                            <path d="M53 40 C65 40 75 30 75 20 C65 20 55 30 53 40 Z" fill="#C2F28C"/>
+                            <path d="M22 66 C36 71 64 71 78 66" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h2>KISAN DOST</h2>
+                </a>
+                <!-- Floating Glass Language Switcher (English / اردو) -->
+                <div id="loginLangMount"></div>
             </div>
 
-            <div class="login-left-text">
-                <h1>Good farming starts with the right support.</h1>
-                <p>Your crops, your market and your farming community — all in one place.</p>
+            <div class="hero-copy">
+                <div class="hero-tagline">Har Fasal, <em>Aasan Hisaab.</em></div>
+                <p class="hero-sub">AI Crop Doctor, Urdu & English voice assistant, live weather alerts, mandi rates & smart farm tracking.</p>
+                <div class="hero-badge-row">
+                    <span class="hero-pill">🔬 AI Crop Doctor</span>
+                    <span class="hero-pill">🎤 EN / اردو Voice</span>
+                    <span class="hero-pill">🎁 10-Day Free Demo</span>
+                </div>
             </div>
 
-            <div class="illustration-box">
-                <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="220" cy="50" r="22" fill="#F4B855"/>
-                    <path d="M 30 170 Q 150 110 270 170 L 270 190 L 30 190 Z" fill="#A3D48D"/>
-                    <path d="M 30 170 Q 150 110 270 170" stroke="#194D33" stroke-width="3" fill="none"/>
-                    <path d="M 60 170 Q 150 130 240 170" stroke="#FFFFFF" stroke-width="3" fill="none"/>
-                    <path d="M 80 180 Q 150 145 220 180" stroke="#FFFFFF" stroke-width="3" fill="none"/>
-                    <path d="M 60 160 Q 40 140 70 130 Q 80 150 60 160 Z" fill="#194D33"/>
-                    <path d="M 70 130 Q 80 150 60 160" stroke="#0F2E1D" stroke-width="1.5" fill="none"/>
-                    <path d="M 230 160 Q 250 140 220 130 Q 210 150 230 160 Z" fill="#194D33"/>
-                    <path d="M 220 130 Q 210 150 230 160" stroke="#0F2E1D" stroke-width="1.5" fill="none"/>
-                    <path d="M 150 170 Q 140 130 150 100" stroke="#194D33" stroke-width="5" fill="none" stroke-linecap="round"/>
-                    <path d="M 145 130 Q 100 110 100 70 Q 130 70 145 130 Z" fill="#194D33"/>
-                    <path d="M 155 115 Q 190 90 200 50 Q 160 60 155 115 Z" fill="#A3DE5C"/>
-                </svg>
-            </div>
+            <!-- Subtle Decorative Leaf & Sun Art -->
+            <svg class="hero-art" viewBox="0 0 180 140" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="135" cy="36" r="22" fill="#F4B855"/>
+                <path d="M20 130 Q90 78 165 130 Z" fill="#A3DE5C"/>
+                <path d="M88 120 Q82 82 92 48" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M86 88 Q48 76 46 46 Q74 48 86 88 Z" fill="#FFFFFF"/>
+                <path d="M92 78 Q126 62 134 32 Q102 42 92 78 Z" fill="#C2F28C"/>
+            </svg>
+        </section>
 
-            <div class="bottom-caption">Kisan Dost · Rural Pakistan</div>
-        </div>
+        <!-- CLEAN WHITE FORM SHEET -->
+        <section class="auth-body">
+            <span class="mode-chip" id="appModeBadge" style="display:none;"></span>
 
-        <!-- RIGHT SIDE -->
-        <div class="login-right">
-            <div class="form-header-logo" style="justify-content: space-between; width: 100%;">
-                <h3>KISAN DOST</h3>
-                <a href="01_splash.html" style="font-size:12px; color:#194D33; text-decoration:none; font-weight:600;">← Home & 10-Day Demo</a>
-            </div>
+            <h1 id="form-heading">Welcome back</h1>
+            <p class="subtitle auth-subtitle" id="form-subheading">Sign in to continue to your farm workspace.</p>
 
-            <h2 id="form-heading">Welcome back, farmer</h2>
-            <p class="subtitle" id="form-subheading">Sign in to continue to your farm workspace.</p>
-
-            <div class="tabs">
-                <button class="tab-btn active" onclick="switchTab('login')">Log in</button>
-                <button class="tab-btn" onclick="switchTab('register')">Create account</button>
+            <!-- Hidden compatibility tabs -->
+            <div class="tabs-hidden">
+                <button class="tab-btn active" type="button" onclick="switchTab('login')">Log in</button>
+                <button class="tab-btn" type="button" onclick="switchTab('register')">Create account</button>
             </div>
 
             <!-- LOGIN FORM -->
@@ -121,67 +431,99 @@
                 <form id="loginForm" novalidate>
                     <div class="form-group">
                         <label>Mobile number or email</label>
-                        <input type="text" id="loginId" class="form-control" placeholder="e.g. 03001234567">
+                        <div class="input-wrap">
+                            <span class="input-ico">✉️</span>
+                            <input type="text" id="loginId" class="form-control" placeholder="e.g. 03001234567" autocomplete="username">
+                        </div>
                         <div class="error-msg" id="loginIdError">Valid Mobile ya Email dalain.</div>
                     </div>
+
                     <div class="form-group">
                         <label>Password</label>
-                        <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password">
+                        <div class="input-wrap">
+                            <span class="input-ico">🔒</span>
+                            <input type="password" id="loginPassword" class="form-control has-eye" placeholder="Enter your password" autocomplete="current-password">
+                            <button type="button" class="eye-btn" data-toggle-pass="loginPassword" aria-label="Show password">👁</button>
+                        </div>
                         <div class="error-msg" id="loginPassError">Password min 8 characters.</div>
                     </div>
-                    
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <label style="font-size: 11px; color: #6B7280; font-weight: 400;">Remember me</label>
-                        <a href="#" class="forgot-pass" style="margin: 0;">Forgot password?</a>
+
+                    <div class="forgot-row">
+                        <a href="#" class="forgot-pass">Forgot password?</a>
                     </div>
 
-                    <button type="submit" class="btn-login">Log in to Kisan Dost</button>
+                    <button type="submit" class="btn-primary-auth">Log in →</button>
+                    <button type="button" class="btn-secondary-auth" onclick="switchTab('register')">🌱 Create account</button>
                 </form>
+
+                <div class="demo-hint" id="standaloneDemoHint">
+                    Demo Login: <strong>demo@kisandost.pk</strong> / <strong>12345678</strong> (Admin: admin@kisandost.pk / admin1234)
+                </div>
             </div>
 
             <!-- REGISTER FORM -->
             <div id="register-form" class="form-container">
                 <form id="registerForm" novalidate>
-                    <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" id="regName" class="form-control" placeholder="e.g. Muhammad Ali">
-                        <div class="error-msg" id="regNameError">Please enter your name.</div>
-                    </div>
-                    <div class="form-group">
-                        <label>Email Address</label>
-                        <input type="email" id="regEmail" class="form-control" placeholder="abc@gmail.com">
-                        <div class="error-msg" id="regEmailError">Email format abc@gmail.com</div>
-                    </div>
-                    
-                    <!-- CNIC FIELD WAPAS ADD KAR DIYA HAI -->
-                    <div class="form-group">
-                        <label>CNIC Number</label>
-                        <input type="text" id="regCnic" class="form-control" placeholder="e.g. 3520212345678" maxlength="13">
-                        <div class="error-msg" id="regCnicError">CNIC exact 13 digit.</div>
+                    <div class="reg-grid">
+                        <div class="form-group full">
+                            <label>Full Name</label>
+                            <div class="input-wrap">
+                                <span class="input-ico">👤</span>
+                                <input type="text" id="regName" class="form-control" placeholder="e.g. Muhammad Ali">
+                            </div>
+                            <div class="error-msg" id="regNameError">Please enter your name.</div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Email Address</label>
+                            <div class="input-wrap">
+                                <span class="input-ico">✉️</span>
+                                <input type="email" id="regEmail" class="form-control" placeholder="abc@gmail.com">
+                            </div>
+                            <div class="error-msg" id="regEmailError">Valid email address likhein.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>CNIC Number</label>
+                            <div class="input-wrap">
+                                <span class="input-ico">🪪</span>
+                                <input type="text" id="regCnic" class="form-control" placeholder="e.g. 3520212345678" maxlength="13">
+                            </div>
+                            <div class="error-msg" id="regCnicError">CNIC exact 13 digits.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mobile number</label>
+                            <div class="input-wrap">
+                                <span class="input-ico">📱</span>
+                                <input type="text" id="regMobile" class="form-control" placeholder="e.g. 03001234567" maxlength="11">
+                            </div>
+                            <div class="error-msg" id="regMobileError">Mobile exact 11 digits.</div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Password</label>
+                            <div class="input-wrap">
+                                <span class="input-ico">🔒</span>
+                                <input type="password" id="regPassword" class="form-control has-eye" placeholder="Min 8 characters">
+                                <button type="button" class="eye-btn" data-toggle-pass="regPassword" aria-label="Show password">👁</button>
+                            </div>
+                            <div class="error-msg" id="regPassError">Password min 8 characters.</div>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Mobile number</label>
-                        <input type="text" id="regMobile" class="form-control" placeholder="e.g. 03001234567" maxlength="11">
-                        <div class="error-msg" id="regMobileError">Mobile number exact 11 digits.</div>
-                    </div>
-                    <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" id="regPassword" class="form-control" placeholder="Min 8 characters">
-                        <div class="error-msg" id="regPassError">Password mini 8 characters.</div>
-                    </div>
-                    <button type="submit" class="btn-login">Create Account</button>
+                    <button type="submit" class="btn-primary-auth">Create Account</button>
+                    <button type="button" class="btn-secondary-auth" onclick="switchTab('login')">← Back to Log in</button>
                 </form>
             </div>
 
-            <p class="terms-text">
-                New to Kisan Dost? <a onclick="switchTab('register')">Create your farmer account</a><br>
-                Registered in Lahore, Pakistan · <a href="#">Privacy</a> · <a href="#">Terms</a>
-            </p>
-        </div>
+            <div class="auth-footer-links">
+                <a href="01_splash.html">← Home & 10-Day Demo</a>
+                <span>Kisan Dost · Rural Pakistan</span>
+            </div>
+        </section>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
     <script>
         function switchTab(tab) {
             const loginForm = document.getElementById('login-form');
@@ -189,26 +531,34 @@
             const heading = document.getElementById('form-heading');
             const subheading = document.getElementById('form-subheading');
             const tabs = document.querySelectorAll('.tab-btn');
+            const isUr = localStorage.getItem('kd_lang') === 'ur';
 
             if (tab === 'login') {
                 loginForm.classList.add('active-form');
                 registerForm.classList.remove('active-form');
-                heading.innerText = "Welcome back, farmer";
-                subheading.innerText = "Sign in to continue to your farm workspace.";
-                tabs[0].classList.add('active');
-                tabs[1].classList.remove('active');
-            } else if (tab === 'register') {
+                heading.innerText = isUr ? 'خوش آمدید' : 'Welcome back';
+                subheading.innerText = isUr ? 'اپنے فارم ڈیش بورڈ میں لاگ ان کریں۔' : 'Sign in to continue to your farm workspace.';
+                if (tabs[0]) tabs[0].classList.add('active');
+                if (tabs[1]) tabs[1].classList.remove('active');
+            } else {
                 registerForm.classList.add('active-form');
                 loginForm.classList.remove('active-form');
-                heading.innerText = "Join Kisan Dost";
-                subheading.innerText = "Create your account to start growing.";
-                tabs[1].classList.add('active');
-                tabs[0].classList.remove('active');
+                heading.innerText = isUr ? 'کسان دوست میں شامل ہوں' : 'Join Kisan Dost';
+                subheading.innerText = isUr ? 'نیا کسان اکاؤنٹ بنا کر شروعات کریں۔' : 'Create your account to start growing.';
+                if (tabs[1]) tabs[1].classList.add('active');
+                if (tabs[0]) tabs[0].classList.remove('active');
             }
         }
-
-        </script>
-
-<script src="app.js"></script>
+        document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.togglePass);
+                if (!input) return;
+                input.type = input.type === 'password' ? 'text' : 'password';
+                btn.textContent = input.type === 'password' ? '👁' : '🙈';
+            });
+        });
+    </script>
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
